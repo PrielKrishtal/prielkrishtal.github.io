@@ -2,7 +2,7 @@ name: ClarityScan
 order: 2
 status: Deployed
 summary: Turns crumpled, low-light Hebrew and English receipt photos into structured ILS and USD expense data.
-stack: [Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Supabase, OpenCV, Google Cloud Vision, React 18, Tailwind CSS, Render, Vercel]
+stack: [Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Supabase, OpenCV, Google Cloud Vision, React, Tailwind CSS, Render, Vercel]
 repo: https://github.com/PrielKrishtal/clarity-scan
 demo: { url: "https://clarity-scan-three.vercel.app/", note: first load can take 30 s }
 
@@ -32,7 +32,7 @@ diagram:
     - { label: Render, note: Backend, from: 1, to: 4 }
     - { label: Supabase, note: Database and files, from: 5, to: 5 }
   columns:
-    - { id: client, label: React 18 client, detail: uploads a receipt photo }
+    - { id: client, label: React client, detail: uploads a receipt photo }
     - { id: api, label: FastAPI, detail: answers HTTP 202 in under 50 ms }
     - { id: task, label: BackgroundTasks, detail: OCR runs off the request }
     - { id: opencv, label: OpenCV, detail: "blur, Otsu threshold, homography" }
