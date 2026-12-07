@@ -17,17 +17,19 @@ const images = await Promise.all(
   data.images.map(async (shot) => ({ ...shot, source: await loadScreenshot(shot.file) })),
 );
 const beside = images.length === 1 && images[0].shape === 'phone';
-const columns = images.map(({ source }) => `minmax(0, ${(source.width / source.height).toFixed(3)}fr)`).join(' ');
+const columns = images
+  .map(({ source, crop = source }) => `minmax(0, ${(crop.width / crop.height).toFixed(3)}fr)`)
+  .join(' ');
 
 const responsive = {
   phone: { widths: [300, 389], sizes: '(min-width: 340px) 300px, 90vw' },
-  photo: { widths: [280, 560, 934], sizes: '(min-width: 900px) 26vw, 280px' },
-  app: { widths: [760, 1100, 1523], sizes: '(min-width: 900px) 68vw, 200vw' },
+  photo: { widths: [280, 560, 934], sizes: '280px' },
+  app: { widths: [760, 1160, 1523], sizes: '(min-width: 900px) 1523px, 200vw' },
 };
 
-function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
-  if (!narrowCrop) return undefined;
-  const { x, y, width, height } = narrowCrop;
+function cropStyle({ crop, source }: (typeof images)[number]) {
+  if (!crop) return undefined;
+  const { x, y, width, height } = crop;
   return `--image-width:${source.width};--crop-x:${x};--crop-y:${y};--crop-width:${width};--crop-height:${height}`;
 }
 ---
@@ -59,7 +61,7 @@ function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
     <div class:list={['media', { 'is-pair': images.length === 2 }]} style={`--columns: ${columns}`}>
       {
         images.map((shot) => (
-          <figure class:list={['shot', `shot-${shot.shape}`, { 'is-cropped': shot.narrowCrop }]} style={cropStyle(shot)}>
+          <figure class:list={['shot', `shot-${shot.shape}`, { 'is-cropped': shot.crop }]} style={cropStyle(shot)}>
             <div class="frame">
               <Picture
                 src={shot.source}
@@ -215,6 +217,18 @@ function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
   .shot-photo .frame,
   .shot-app .frame {
     border: 1px solid var(--bar);
+    background: #fff;
+  }
+
+  .shot.is-cropped .frame {
+    aspect-ratio: var(--crop-width) / var(--crop-height);
+  }
+
+  .shot.is-cropped :global(img) {
+    width: calc(var(--image-width) / var(--crop-width) * 100%);
+    max-width: none;
+    margin-left: calc(var(--crop-x) / var(--crop-width) * -100%);
+    margin-top: calc(var(--crop-y) / var(--crop-width) * -100%);
   }
 
   figcaption {
@@ -237,7 +251,6 @@ function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
     line-height: 1;
     font-weight: 600;
     letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -294,19 +307,6 @@ function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
     }
   }
 
-  @media (max-width: 899px) {
-    .shot.is-cropped .frame {
-      aspect-ratio: var(--crop-width) / var(--crop-height);
-    }
-
-    .shot.is-cropped :global(img) {
-      width: calc(var(--image-width) / var(--crop-width) * 100%);
-      max-width: none;
-      margin-left: calc(var(--crop-x) / var(--crop-width) * -100%);
-      margin-top: calc(var(--crop-y) / var(--crop-width) * -100%);
-    }
-  }
-
   @media (min-width: 900px) {
     .intro.is-beside {
       grid-template-columns: minmax(0, 1fr) 300px;
@@ -331,6 +331,7 @@ function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
 
     .media.is-pair {
       grid-template-columns: var(--columns);
+      max-width: 1000px;
     }
 
     .shot-photo {

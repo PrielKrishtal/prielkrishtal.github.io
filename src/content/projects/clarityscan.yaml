@@ -15,7 +15,7 @@ images:
     shape: app
     caption: "After: the extracted fields in ClarityScan"
     alt: "ClarityScan review screen for the same invoice: merchant Israel Israeli Software Solutions, date 03/21/2026, total 2301.00 shekels, tax 351.00, status review needed."
-    narrowCrop: { x: 773, y: 72, width: 736, height: 686 }
+    crop: { x: 773, y: 72, width: 736, height: 345 }
 
 numbers:
   - { value: "<50 ms", label: HTTP 202 on upload }

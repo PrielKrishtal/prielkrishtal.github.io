@@ -67,7 +67,7 @@ const image = z.strictObject({
   alt: text,
   caption: text,
   shape: z.enum(['phone', 'photo', 'app']),
-  narrowCrop: z.strictObject({ x: pixels, y: pixels, width: pixels.min(1), height: pixels.min(1) }).optional(),
+  crop: z.strictObject({ x: pixels, y: pixels, width: pixels.min(1), height: pixels.min(1) }).optional(),
 });
 
 const projects = defineCollection({
