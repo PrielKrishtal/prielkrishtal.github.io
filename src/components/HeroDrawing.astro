@@ -73,31 +73,20 @@ function cells(pattern: string) {
     <p class="valid">Valid against the Pydantic schema</p>
   </div>
 
-  <figcaption id="stage-caption">
-    <span>A drawing of how FilingBot reads a filing. Not a real filing; every value is redacted.</span>
-    <button class="replay" type="button" data-replay>Run it again</button>
-  </figcaption>
+  <figcaption id="stage-caption">Illustration of a parsed Form 4. Not a real filing.</figcaption>
 </figure>
 
 <script>
   const drawing = document.querySelector<HTMLElement>('[data-drawing]');
-  const replay = document.querySelector<HTMLButtonElement>('[data-replay]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function run() {
-    if (!drawing) return;
-    drawing.classList.remove('is-running');
-    void drawing.offsetWidth;
-    drawing.classList.remove('is-pending');
-    if (reduceMotion.matches) return;
-    drawing.classList.add('is-running');
+    drawing?.classList.remove('is-pending');
+    drawing?.classList.add('is-running');
   }
 
-  if (drawing) {
-    if (reduceMotion.matches) drawing.classList.remove('is-pending');
-    else requestAnimationFrame(() => setTimeout(run, 250));
-  }
-  replay?.addEventListener('click', run);
+  if (reduceMotion.matches) drawing?.classList.remove('is-pending');
+  else requestAnimationFrame(() => setTimeout(run, 250));
 </script>
 
 <style>
@@ -222,6 +211,7 @@ function cells(pattern: string) {
     position: absolute;
     inset: 0;
     transform: translateY(-100%);
+    opacity: 0;
   }
 
   .scan::after {
@@ -316,27 +306,10 @@ function cells(pattern: string) {
   }
 
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
     margin-top: 14px;
     color: var(--ink-2);
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
-  }
-
-  .replay {
-    padding: 10px 0;
-    background: none;
-    border: 0;
-    color: var(--ink);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--blue);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
   }
 
   :global(.js) .drawing.is-pending .field,
@@ -345,7 +318,7 @@ function cells(pattern: string) {
   }
 
   .is-running .scan {
-    animation: scan 1600ms var(--ease-in-out) 300ms both;
+    animation: scan 1600ms var(--ease-in-out) 300ms forwards;
   }
 
   .is-running .redact::after {
@@ -361,8 +334,9 @@ function cells(pattern: string) {
   }
 
   @keyframes scan {
-    from { transform: translateY(-100%); }
-    to { transform: translateY(0); }
+    0% { transform: translateY(-100%); opacity: 1; }
+    95% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 0; }
   }
 
   @keyframes hit {
@@ -374,12 +348,6 @@ function cells(pattern: string) {
   @keyframes arrive {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .replay {
-      display: none;
-    }
   }
 
   @media (min-width: 900px) {

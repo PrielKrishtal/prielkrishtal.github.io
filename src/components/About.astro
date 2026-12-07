@@ -1,32 +1,14 @@
 ---
-import { education, languages, profile } from '../data/profile';
+import { about } from '../data/profile';
 ---
 
 <section id="about" class="section wrap" aria-labelledby="about-title">
   <div class="about">
-    <h2 id="about-title" class="section-title" data-reveal>About</h2>
-    <div class="about-body" data-reveal style="--reveal-step: 1">
-      <p class="bio">
-        I build backend and LLM systems in Python and run them in production. I'm looking for a part-time student role,
-        Python/backend first, alongside my studies.
-      </p>
-      <dl class="facts">
-        <div>
-          <dt>Education</dt>
-          <dd>
-            {education.degree}, {education.school}. {education.expected}.
-            <br />Top grades: {education.topGrades.join(', ')}.
-          </dd>
-        </div>
-        <div>
-          <dt>Languages</dt>
-          <dd>{languages.join(', ')}</dd>
-        </div>
-        <div>
-          <dt>Based in</dt>
-          <dd>{profile.location}</dd>
-        </div>
-      </dl>
+    <h2 id="about-title" class="section-title">About</h2>
+    <div>
+      <p class="bio">{about.bio}</p>
+      <p class="detail">{about.education}</p>
+      <p class="detail tools">Tools and languages: {about.tools.join(', ')}.</p>
     </div>
   </div>
 </section>
@@ -39,36 +21,20 @@ import { education, languages, profile } from '../data/profile';
 
   .bio {
     max-width: 60ch;
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
   }
 
-  .facts {
-    display: grid;
-    gap: 12px;
-    margin: 20px 0 0;
-    max-width: 60ch;
+  .detail {
+    max-width: 65ch;
+    margin-top: 20px;
   }
 
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 2px 0 0;
+  .tools {
+    color: var(--ink-2);
   }
 
   @media (min-width: 900px) {
-    .bio {
-      font-size: var(--text-lead);
-      line-height: var(--text-lead--line-height);
-    }
-
-    .facts {
-      margin-top: 32px;
-      gap: 16px;
-    }
-
     .about {
       grid-template-columns: 4fr 8fr;
     }

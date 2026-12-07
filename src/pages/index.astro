@@ -2,20 +2,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroDrawing from '../components/HeroDrawing.astro';
 import Project from '../components/Project.astro';
-import Skills from '../components/Skills.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import { profile } from '../data/profile';
 ---
 
-<BaseLayout title="Priel Krishtal, backend and LLM systems" description={`${profile.headline} ${profile.seeking}`}>
+<BaseLayout title={profile.title} description={`${profile.headline} ${profile.seeking}`}>
   <section class="hero wrap" aria-labelledby="hero-name">
     <div class="hero-copy">
       <h1 id="hero-name" class="name" translate="no">{profile.name}</h1>
-      <p class="lede">
-        {profile.headline}{' '}
-        <span>{profile.seeking}</span>
-      </p>
+      <p class="lede">{profile.headline}</p>
+      <p class="seeking">{profile.seeking}</p>
       <div class="actions">
         <a class="button" href="#contact" data-email={profile.emailEncoded}>Get in touch</a>
         <ul class="contact-links">
@@ -29,7 +26,6 @@ import { profile } from '../data/profile';
 
   <Project id="filingbot" />
   <Project id="clarityscan" />
-  <Skills />
   <About />
   <Contact />
 </BaseLayout>
@@ -56,8 +52,12 @@ import { profile } from '../data/profile';
     line-height: var(--text-lead--line-height);
   }
 
-  .lede span {
+  .seeking {
+    margin-top: 12px;
+    max-width: 42ch;
     color: var(--ink-2);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
   }
 
   .actions {
