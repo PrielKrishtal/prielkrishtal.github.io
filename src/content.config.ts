@@ -60,40 +60,29 @@ const diagram = z
     }
   });
 
+const pixels = z.number().int().nonnegative();
+
+const image = z.strictObject({
+  file: text,
+  alt: text,
+  caption: text,
+  shape: z.enum(['phone', 'photo', 'app']),
+  narrowCrop: z.strictObject({ x: pixels, y: pixels, width: pixels.min(1), height: pixels.min(1) }).optional(),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/projects' }),
-  schema: z.object({
+  schema: z.strictObject({
     name: text,
     order: z.number().int().nonnegative(),
     status: z.enum(['Live 24/7', 'Deployed']),
-    host: text,
     summary: text,
-    problem: text,
     stack: z.array(text).min(1),
     repo: z.url(),
-    numbers: z.array(z.strictObject({ value: text, label: text })).min(3).max(4),
-    decisions: z.array(z.strictObject({ chose: text, over: text.nullable(), because: text.nullable() })).min(1).max(3),
-    fixes: z.array(z.strictObject({ broke: text, fix: text.nullable() })).min(1).max(2),
-    screenshots: z.array(
-      z
-        .strictObject({
-          label: text,
-          shape: z.enum(['phone', 'wide', 'portrait']),
-          file: text.nullable().optional(),
-          alt: text.nullable().optional(),
-        })
-        .refine((shot) => !shot.file || shot.alt, { message: 'A screenshot with a file needs alt text', path: ['alt'] }),
-    ),
-    receipt: z
-      .strictObject({
-        label: text,
-        before: text.nullable().optional(),
-        after: text.nullable().optional(),
-        alt: text.nullable().optional(),
-      })
-      .refine((value) => Boolean(value.before) === Boolean(value.after), { message: 'Give both before and after, or neither' })
-      .refine((value) => !value.before || value.alt, { message: 'Receipt images need alt text', path: ['alt'] })
-      .optional(),
+    demo: z.strictObject({ url: z.url(), note: text }).optional(),
+    images: z.array(image).min(1).max(2),
+    numbers: z.array(z.strictObject({ value: text, label: text })).min(2).max(3),
+    engineeringNote: z.strictObject({ problem: text, fix: text }),
     diagram,
   }),
 });

@@ -2,8 +2,7 @@
 import { getEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import Diagram from './case/Diagram.astro';
-import ReceiptScrub from './ReceiptScrub.astro';
-import { findScreenshot } from '../lib/images';
+import { loadScreenshot } from '../lib/images';
 
 interface Props {
   id: 'filingbot' | 'clarityscan';
@@ -13,119 +12,110 @@ const { id } = Astro.props;
 const entry = await getEntry('projects', id);
 if (!entry) throw new Error(`Missing project data: ${id}`);
 const data = entry.data;
-const live = data.status === 'Live 24/7';
 
-const decisions = data.decisions.filter((decision) => decision.because);
-const fixes = data.fixes.filter((fix) => fix.fix);
-const shots = (
-  await Promise.all(
-    data.screenshots.map(async (shot) => {
-      const image = await findScreenshot(shot.file);
-      return image ? { ...shot, image } : null;
-    }),
-  )
-).filter((shot) => shot !== null);
-const receipt = data.receipt
-  ? {
-      ...data.receipt,
-      before: await findScreenshot(data.receipt.before),
-      after: await findScreenshot(data.receipt.after),
-    }
-  : null;
-const hasCards = decisions.length > 0 || fixes.length > 0;
-const hasShots = shots.length > 0 || receipt !== null;
+const images = await Promise.all(
+  data.images.map(async (shot) => ({ ...shot, source: await loadScreenshot(shot.file) })),
+);
+const beside = images.length === 1 && images[0].shape === 'phone';
+const columns = images.map(({ source }) => `minmax(0, ${(source.width / source.height).toFixed(3)}fr)`).join(' ');
+
+const responsive = {
+  phone: { widths: [300, 389], sizes: '(min-width: 340px) 300px, 90vw' },
+  photo: { widths: [280, 560, 934], sizes: '(min-width: 900px) 26vw, 280px' },
+  app: { widths: [760, 1100, 1523], sizes: '(min-width: 900px) 68vw, 200vw' },
+};
+
+function cropStyle({ narrowCrop, source }: (typeof images)[number]) {
+  if (!narrowCrop) return undefined;
+  const { x, y, width, height } = narrowCrop;
+  return `--image-width:${source.width};--crop-x:${x};--crop-y:${y};--crop-width:${width};--crop-height:${height}`;
+}
 ---
 
 <section id={id} class="project section wrap" aria-labelledby={`${id}-title`}>
-  <header class="head">
-    <div class="title-row">
-      <h2 id={`${id}-title`}>{data.name}</h2>
-      <span class:list={['status', { 'is-live': live }]}>{data.status}</span>
+  <div class:list={['intro', { 'is-beside': beside }]}>
+    <header class="head">
+      <div class="title-row">
+        <h2 id={`${id}-title`}>{data.name}</h2>
+        <span class:list={['status', { 'is-live': data.status === 'Live 24/7' }]}>{data.status}</span>
+      </div>
+      <p class="summary">{data.summary}</p>
+      <p class="stack">{data.stack.join(', ')}</p>
+      <ul class="links">
+        <li><a class="link" href={data.repo}>{data.name} on GitHub</a></li>
+        {
+          data.demo && (
+            <li>
+              <a class="link" href={data.demo.url}>
+                {data.name} live demo
+              </a>
+              <span class="demo-note">({data.demo.note})</span>
+            </li>
+          )
+        }
+      </ul>
+    </header>
+
+    <div class:list={['media', { 'is-pair': images.length === 2 }]} style={`--columns: ${columns}`}>
+      {
+        images.map((shot) => (
+          <figure class:list={['shot', `shot-${shot.shape}`, { 'is-cropped': shot.narrowCrop }]} style={cropStyle(shot)}>
+            <div class="frame">
+              <Picture
+                src={shot.source}
+                alt={shot.alt}
+                formats={['avif', 'webp']}
+                widths={responsive[shot.shape].widths}
+                sizes={responsive[shot.shape].sizes}
+                quality={75}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption>{shot.caption}</figcaption>
+          </figure>
+        ))
+      }
     </div>
-    <p class="summary">{data.summary}</p>
-    <p class="stack">{data.stack.join(', ')}</p>
-    <p class="repo"><a class="link" href={data.repo}>{data.name} on GitHub</a></p>
-  </header>
+
+    <dl class="numbers" data-count={data.numbers.length}>
+      {
+        data.numbers.map((number) => (
+          <div>
+            <dt>{number.value}</dt>
+            <dd>{number.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 
   <div class="visual">
     <Diagram spec={data.diagram} name={data.name} />
   </div>
 
-  <dl class="numbers" style={`--count: ${data.numbers.length}`}>
-    {
-      data.numbers.map((number, index) => (
-        <div>
-          <dt class="num">{number.value}</dt>
-          <dd>{number.label}</dd>
-        </div>
-      ))
-    }
-  </dl>
-
-  {
-    (hasCards || hasShots) && (
-      <div class:list={['details', { 'is-solo': !(hasCards && hasShots) }]}>
-        {hasCards && (
-          <div class="cards">
-            {decisions.length > 0 && (
-              <>
-                <h3 class="visually-hidden">Decisions</h3>
-                <ul class="decisions">
-                  {decisions.map((decision, index) => (
-                    <li class="card">
-                      Chose <strong>{decision.chose}</strong>
-                      {decision.over ? ` over ${decision.over}` : ''}, because {decision.because}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {fixes.length > 0 && (
-              <>
-                <h3 class="visually-hidden">Reliability</h3>
-                <ul class="fixes">
-                  {fixes.map((fix, index) => (
-                    <li class="card fix">
-                      <span class="broke-line">{fix.broke}</span>
-                      <span class="fix-line">{fix.fix}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        )}
-
-        {hasShots && (
-          <div class="shots">
-            <h3 class="visually-hidden">Screenshots</h3>
-            {receipt && (
-              <div class="shot shot-scrub">
-                <ReceiptScrub label={receipt.label} before={receipt.before} after={receipt.after} alt={receipt.alt ?? undefined} />
-              </div>
-            )}
-            {shots.map((shot) => (
-              <figure class={`shot shot-${shot.shape}`}>
-                <figcaption>{shot.label}</figcaption>
-                <Picture
-                  src={shot.image}
-                  alt={shot.alt ?? ''}
-                  formats={['avif', 'webp']}
-                  widths={[240, 480, 960]}
-                  sizes="(min-width: 900px) 40vw, 92vw"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            ))}
-          </div>
-        )}
+  <div class="engineering">
+    <h3>Engineering note</h3>
+    <dl>
+      <div>
+        <dt>Problem</dt>
+        <dd>{data.engineeringNote.problem}</dd>
       </div>
-    )
-  }
+      <div>
+        <dt>Fix</dt>
+        <dd>{data.engineeringNote.fix}</dd>
+      </div>
+    </dl>
+  </div>
 </section>
 
 <style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
   .title-row {
     display: flex;
     flex-wrap: wrap;
@@ -167,28 +157,79 @@ const hasShots = shots.length > 0 || receipt !== null;
 
   .stack {
     margin-top: 10px;
-    max-width: 72ch;
+    max-width: 62ch;
   }
 
-  .repo {
-    margin-top: 10px;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 8px;
     font-weight: 600;
   }
 
-  .repo a {
-    display: inline-block;
-    padding-block: 6px;
+  .demo-note {
+    margin-left: 8px;
+    color: var(--ink-2);
+    font-size: var(--text-small);
   }
 
-  .visual {
-    margin-top: 28px;
+  .media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .shot {
+    margin: 0;
+  }
+
+  .shot-phone {
+    max-width: 300px;
+  }
+
+  .shot-photo {
+    max-width: 280px;
+  }
+
+  .frame {
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .shot :global(picture),
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot-photo .frame,
+  .shot-app .frame {
+    border: 1px solid var(--bar);
+  }
+
+  figcaption {
+    margin-top: 8px;
+    color: var(--ink-2);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
   }
 
   .numbers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    margin: 36px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 24px 64px;
+    margin: 0;
   }
 
   .numbers dt {
@@ -196,6 +237,7 @@ const hasShots = shots.length > 0 || receipt !== null;
     line-height: 1;
     font-weight: 600;
     letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -207,176 +249,92 @@ const hasShots = shots.length > 0 || receipt !== null;
     line-height: var(--text-small--line-height);
   }
 
-  .details {
-    display: grid;
-    gap: 24px;
+  .visual {
     margin-top: 36px;
   }
 
-  .details.is-solo {
-    max-width: 720px;
+  .engineering {
+    margin-top: 32px;
+    max-width: 65ch;
   }
 
-  ul {
-    display: grid;
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .card {
-    padding: 14px 18px;
-    background: var(--sheet);
-    border-radius: 6px;
-  }
-
-  .card strong {
+  h3 {
     font-weight: 600;
   }
 
-  .cards {
+  .engineering dl {
     display: grid;
-    gap: 10px;
+    gap: 6px;
+    margin: 8px 0 0;
   }
 
-  .fix {
+  .engineering dl > div {
     display: grid;
-    gap: 4px;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .fix span {
-    display: grid;
-    grid-template-columns: 14px minmax(0, 1fr);
-    align-items: baseline;
+  .engineering dt {
+    color: var(--ink-2);
+    font-weight: 600;
   }
 
-  .fix span::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    transform: translateY(-1px);
-  }
-
-  .broke-line::before {
-    background: var(--fail);
-  }
-
-  .fix-line::before {
-    background: var(--ok);
-  }
-
-  .shots {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .shot {
+  .engineering dd {
     margin: 0;
   }
 
-  .shot-scrub {
-    flex: 1 1 100%;
-  }
-
-  .shot-phone {
-    flex: 0 1 160px;
-  }
-
-  .shot-portrait {
-    flex: 1 1 140px;
-    max-width: 220px;
-  }
-
-  .shot-wide {
-    flex: 1 1 100%;
-    max-width: 720px;
-  }
-
-  .shot :global(picture),
-  .shot :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-  }
-
-  .shot figcaption {
-    margin-bottom: 8px;
-    color: var(--ink-2);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-  }
-
   @media (max-width: 759px) {
-    .head + .visual {
-      margin-top: 20px;
+    .numbers[data-count='3'] {
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .numbers {
-      margin-top: 24px;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px 14px;
-    }
-
-    .numbers dt {
-      font-size: 1.625rem;
-    }
-
-    .numbers > div:nth-child(n + 4) {
-      display: none;
-    }
-
-    .details {
-      margin-top: 24px;
-      gap: 18px;
-    }
-
-    .decisions .card:nth-child(n + 2),
-    .fixes .card:nth-child(n + 2) {
-      display: none;
-    }
-
-    .summary {
-      font-size: var(--text-body);
-      line-height: var(--text-body--line-height);
-      margin-top: 8px;
-    }
-
-    .stack {
-      margin-top: 8px;
-      font-size: var(--text-small);
-      line-height: var(--text-small--line-height);
-      color: var(--ink-2);
-    }
-
-    .repo {
-      margin-top: 4px;
-    }
-
-    .shot-phone {
-      flex-basis: 130px;
+    .numbers[data-count='2'] {
+      gap: 20px 32px;
     }
   }
 
-  @media (min-width: 760px) {
-    .numbers {
-      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  @media (max-width: 899px) {
+    .shot.is-cropped .frame {
+      aspect-ratio: var(--crop-width) / var(--crop-height);
+    }
+
+    .shot.is-cropped :global(img) {
+      width: calc(var(--image-width) / var(--crop-width) * 100%);
+      max-width: none;
+      margin-left: calc(var(--crop-x) / var(--crop-width) * -100%);
+      margin-top: calc(var(--crop-y) / var(--crop-width) * -100%);
     }
   }
 
   @media (min-width: 900px) {
-    .details {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 48px;
-      align-items: start;
+    .intro.is-beside {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        'head media'
+        'numbers media';
+      column-gap: 64px;
     }
 
-    .shot-phone {
-      flex-basis: 200px;
+    .is-beside .head {
+      grid-area: head;
+    }
+
+    .is-beside .media {
+      grid-area: media;
+    }
+
+    .is-beside .numbers {
+      grid-area: numbers;
+    }
+
+    .media.is-pair {
+      grid-template-columns: var(--columns);
+    }
+
+    .shot-photo {
+      max-width: none;
     }
   }
 </style>

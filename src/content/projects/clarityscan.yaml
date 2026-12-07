@@ -1,37 +1,29 @@
 name: ClarityScan
 order: 2
 status: Deployed
-host: Render
-summary: Receipt-management SaaS that turns skewed, low-light Hebrew and English receipts into reviewable records.
-problem: Receipt management that reads skewed, low-light Hebrew and English receipts without blocking the upload.
-stack: [Python, FastAPI, React 18, Tailwind CSS, PostgreSQL, SQLAlchemy (async), Alembic, Google Cloud Vision, OpenCV, Render]
+summary: Turns crumpled, low-light Hebrew and English receipt photos into structured ILS and USD expense data.
+stack: [Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Supabase, OpenCV, Google Cloud Vision, React 18, Tailwind CSS, Render, Vercel]
 repo: https://github.com/PrielKrishtal/clarity-scan
+demo: { url: "https://clarity-scan-three.vercel.app/", note: first load can take 30 s }
+
+images:
+  - file: clarityscan-before.png
+    shape: photo
+    caption: "Before: a photo of a crumpled invoice"
+    alt: Photo of a crumpled Hebrew and English invoice from Israel Israeli Software Solutions, dated 21 March 2026, with a total of 2,301.00 shekels.
+  - file: clarityscan-app.png
+    shape: app
+    caption: "After: the extracted fields in ClarityScan"
+    alt: "ClarityScan review screen for the same invoice: merchant Israel Israeli Software Solutions, date 03/21/2026, total 2301.00 shekels, tax 351.00, status review needed."
+    narrowCrop: { x: 773, y: 72, width: 736, height: 686 }
 
 numbers:
   - { value: "<50 ms", label: HTTP 202 on upload }
-  - { value: "~70%", label: better extraction on degraded images (estimate) }
-  - { value: "5/min", label: rate limit per IP }
   - { value: "5", label: states in the receipt state machine }
 
-decisions:
-  - { chose: HTTP 202 now with OCR in FastAPI BackgroundTasks, over: OCR inside the upload request, because: null }
-  - { chose: Google Cloud Vision, over: PaddleOCR, because: PaddleOCR ran out of memory on the free tier }
-  - { chose: "Numeric(10,2) for money", over: float, because: null }
-
-fixes:
-  - { broke: "RAM exhaustion on the live OCR worker (PaddleOCR)", fix: "moved OCR to Google Cloud Vision with no downtime, then added FSM and OCR-adapter tests" }
-
-screenshots:
-  - label: The ClarityScan dashboard
-    shape: wide
-    file: null
-    alt: null
-
-receipt:
-  label: A receipt before and after OpenCV
-  before: null
-  after: null
-  alt: null
+engineeringNote:
+  problem: PaddleOCR exhausted RAM on the live OCR worker.
+  fix: Moved to Google Cloud Vision with no downtime.
 
 diagram:
   caption: How a receipt moves through ClarityScan. Pick an outcome to follow it.
