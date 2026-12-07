@@ -29,13 +29,13 @@ screenshots:
     alt: null
 
 diagram:
-  live: true
-  caption: How a filing moves through FilingBot.
-  boundary: { label: Docker Compose on an Oracle Cloud VM, from: 1, to: 5 }
-  band: Sentry on 4 services. A correlation ID on every filing's JSON logs.
+  caption: How a filing moves through FilingBot. Pick an outcome to follow it.
+  boundaries:
+    - { label: Docker Compose on an Oracle Cloud VM, note: Sentry on 4 services., from: 1, to: 5 }
   columns:
     - { id: edgar, label: SEC EDGAR, detail: Form 4 filings, external: true }
-    - { id: poller, label: Poller, detail: checks EDGAR for new filings }
+    - { id: poller, label: Poller, detail: checks for new filings }
+    - { id: store, label: PostgreSQL, detail: unique constraint drops duplicates }
     - { id: stream, label: Redis Streams, detail: consumer groups }
     - id: classify
       label: Classifier
@@ -45,18 +45,17 @@ diagram:
       label: Pydantic
       detail: one corrective retry
       below: { id: dlq, label: Dead-letter queue, detail: after the retry fails }
-    - { id: store, label: PostgreSQL, detail: unique constraint drops duplicates }
-    - { id: telegram, label: Telegram, detail: alerts on high-signal trades, external: true }
+    - { id: telegram, label: Telegram, detail: high-signal alerts, external: true }
   paths:
-    - id: valid
-      label: A valid filing
-      note: Validated, stored once, alerted if it's high-signal.
-      steps: [{ node: edgar }, { node: poller }, { node: stream }, { node: classify }, { node: groq }, { node: validate }, { node: store }, { node: telegram }]
+    - id: alerted
+      label: Alerted
+      note: The LLM's answer passes validation, and a high-signal trade goes to Telegram.
+      steps: [{ node: edgar }, { node: poller }, { node: store }, { node: stream }, { node: classify }, { node: groq }, { node: validate }, { node: telegram }]
+    - id: rule
+      label: Rule only
+      note: "Grants and tax withholding are scored by rule: no LLM call and no alert."
+      steps: [{ node: edgar }, { node: poller }, { node: store }, { node: stream }, { node: classify }]
     - id: invalid
-      label: Fails validation
+      label: Failed validation
       note: One corrective retry, then the filing goes to the dead-letter queue.
-      steps: [{ node: edgar }, { node: poller }, { node: stream }, { node: classify }, { node: groq }, { node: validate, mark: retry }, { node: dlq, end: fail }]
-    - id: duplicate
-      label: A duplicate filing
-      note: PostgreSQL's unique constraint rejects it.
-      steps: [{ node: edgar }, { node: poller }, { node: stream }, { node: classify }, { node: validate }, { node: store, end: fail }]
+      steps: [{ node: edgar }, { node: poller }, { node: store }, { node: stream }, { node: classify }, { node: groq }, { node: validate, mark: retry }, { node: dlq, end: fail }]

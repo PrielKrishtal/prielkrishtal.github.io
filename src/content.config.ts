@@ -9,6 +9,7 @@ const node = z.strictObject({
   label: text,
   detail: text,
   external: z.boolean().default(false),
+  detached: z.boolean().default(false),
 });
 
 const column = node.extend({
@@ -25,10 +26,17 @@ const step = z.strictObject({
 
 const diagram = z
   .object({
-    live: z.boolean().default(false),
     caption: text,
-    boundary: z.strictObject({ label: text, from: z.number().int().nonnegative(), to: z.number().int().nonnegative() }),
-    band: text.optional(),
+    boundaries: z
+      .array(
+        z.strictObject({
+          label: text,
+          note: text.optional(),
+          from: z.number().int().nonnegative(),
+          to: z.number().int().nonnegative(),
+        }),
+      )
+      .min(1),
     columns: z.array(column).min(2),
     states: z.array(text).optional(),
     paths: z.array(z.strictObject({ id: text, label: text, note: text, steps: z.array(step).min(2) })).min(1),
@@ -43,8 +51,12 @@ const diagram = z
         }
       }
     }
-    if (value.boundary.to >= value.columns.length || value.boundary.from > value.boundary.to) {
-      ctx.addIssue({ code: 'custom', message: 'Boundary range is outside the columns' });
+    let previousEnd = -1;
+    for (const { label, from, to } of value.boundaries) {
+      if (from <= previousEnd || from > to || to >= value.columns.length) {
+        ctx.addIssue({ code: 'custom', message: `Boundary "${label}" overlaps another or is outside the columns` });
+      }
+      previousEnd = to;
     }
   });
 
