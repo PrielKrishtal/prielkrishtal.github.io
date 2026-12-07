@@ -8,46 +8,48 @@ const links = [
 ];
 ---
 
-<header class="site-header wrap">
-  <a class="wordmark" href="#top" translate="no">Priel Krishtal</a>
-  <nav aria-label="Main">
-    <ul>
-      {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
-    </ul>
-  </nav>
-  <ThemeToggle />
+<header class="site-header">
+  <div class="bar wrap">
+    <a class="wordmark" href="#top" translate="no">Priel Krishtal</a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
 </header>
 
 <style>
   .site-header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'mark toggle'
-      'nav nav';
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .bar {
+    display: flex;
     align-items: center;
-    row-gap: 6px;
-    padding-top: max(16px, env(safe-area-inset-top, 0px));
-    padding-bottom: 8px;
+    column-gap: 10px;
+    min-height: var(--header-height);
   }
 
   .wordmark {
-    grid-area: mark;
-    justify-self: start;
+    margin-right: auto;
     padding-block: 12px;
     font-family: var(--font-serif);
-    font-size: var(--text-lead);
+    font-size: 1.0625rem;
     line-height: 1;
     text-decoration: none;
-  }
-
-  nav {
-    grid-area: nav;
+    white-space: nowrap;
   }
 
   ul {
     display: flex;
-    gap: 4px 22px;
+    gap: 12px;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -55,7 +57,8 @@ const links = [
 
   nav a {
     display: inline-block;
-    padding-block: 10px;
+    padding-block: 12px;
+    font-size: 0.9375rem;
     text-decoration-line: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 2px;
@@ -70,15 +73,20 @@ const links = [
   }
 
   @media (min-width: 760px) {
-    .site-header {
-      grid-template-columns: 1fr auto auto;
-      grid-template-areas: 'mark nav toggle';
+    .bar {
       column-gap: 36px;
-      padding-top: max(22px, env(safe-area-inset-top, 0px));
+    }
+
+    .wordmark {
+      font-size: var(--text-lead);
     }
 
     ul {
       gap: 28px;
+    }
+
+    nav a {
+      font-size: var(--text-body);
     }
   }
 </style>

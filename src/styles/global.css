@@ -22,6 +22,7 @@
   --gutter: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left, 0px));
   --section-gap: clamp(44px, 12vw, 192px);
   --content-max: 1440px;
+  --header-height: 60px;
 }
 
 :root[data-theme="dark"] {
@@ -111,7 +112,7 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    scroll-padding-top: 24px;
+    scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 20px);
   }
 
   body {
@@ -157,6 +158,12 @@
   .theme-switching,
   .theme-switching * {
     transition: none !important;
+  }
+}
+
+@media (min-width: 760px) {
+  :root {
+    --header-height: 68px;
   }
 }
 
