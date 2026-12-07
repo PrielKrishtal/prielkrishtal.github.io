@@ -375,13 +375,13 @@ const lastStateStep = initial.steps.findLast((step) => step.state);
   }
 
   .note {
-    max-width: 65ch;
+    max-width: 58ch;
     margin-top: 20px;
     min-height: 3.1em;
     font-weight: 600;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     .is-main:not(.is-last) > .wire {
       left: 100%;
       top: 50%;
@@ -408,7 +408,7 @@ const lastStateStep = initial.steps.findLast((step) => step.state);
     }
   }
 
-  @media (max-width: 899px) {
+  @media (max-width: 1099px) {
     .dg {
       padding: 16px;
     }
@@ -424,6 +424,8 @@ const lastStateStep = initial.steps.findLast((step) => step.state);
       grid-template-rows: none;
       grid-auto-rows: auto;
       align-items: stretch;
+      max-width: 640px;
+      padding-inline: 4px;
     }
 
     .boundary,

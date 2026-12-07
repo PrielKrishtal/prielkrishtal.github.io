@@ -381,6 +381,19 @@ function cells(pattern: string) {
     }
   }
 
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .card {
+      width: 68%;
+      padding-inline: 16px;
+    }
+
+    .field {
+      grid-template-columns: 8.5em minmax(0, 1fr);
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+  }
+
   @media (max-width: 899px) {
     .field {
       grid-template-columns: 8.5em 1fr;
