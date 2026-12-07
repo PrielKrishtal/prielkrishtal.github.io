@@ -37,7 +37,7 @@ const hasShots = shots.length > 0 || receipt !== null;
 ---
 
 <section id={id} class="project section wrap" aria-labelledby={`${id}-title`}>
-  <header class="head" data-reveal>
+  <header class="head">
     <div class="title-row">
       <h2 id={`${id}-title`}>{data.name}</h2>
       <span class:list={['status', { 'is-live': live }]}>{data.status}</span>
@@ -47,14 +47,14 @@ const hasShots = shots.length > 0 || receipt !== null;
     <p class="repo"><a class="link" href={data.repo}>{data.name} on GitHub</a></p>
   </header>
 
-  <div class="visual" data-reveal style="--reveal-step: 1">
+  <div class="visual">
     <Diagram spec={data.diagram} name={data.name} />
   </div>
 
   <dl class="numbers" style={`--count: ${data.numbers.length}`}>
     {
       data.numbers.map((number, index) => (
-        <div data-reveal style={`--reveal-step: ${index}`}>
+        <div>
           <dt class="num">{number.value}</dt>
           <dd>{number.label}</dd>
         </div>
@@ -72,7 +72,7 @@ const hasShots = shots.length > 0 || receipt !== null;
                 <h3 class="visually-hidden">Decisions</h3>
                 <ul class="decisions">
                   {decisions.map((decision, index) => (
-                    <li class="card" data-reveal style={`--reveal-step: ${index}`}>
+                    <li class="card">
                       Chose <strong>{decision.chose}</strong>
                       {decision.over ? ` over ${decision.over}` : ''}, because {decision.because}
                     </li>
@@ -85,7 +85,7 @@ const hasShots = shots.length > 0 || receipt !== null;
                 <h3 class="visually-hidden">Reliability</h3>
                 <ul class="fixes">
                   {fixes.map((fix, index) => (
-                    <li class="card fix" data-reveal style={`--reveal-step: ${index}`}>
+                    <li class="card fix">
                       <span class="broke-line">{fix.broke}</span>
                       <span class="fix-line">{fix.fix}</span>
                     </li>

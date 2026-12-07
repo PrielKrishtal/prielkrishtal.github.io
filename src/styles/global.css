@@ -227,28 +227,6 @@
     }
   }
 
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(16px);
-    transition:
-      opacity 600ms var(--ease-out),
-      transform 600ms var(--ease-out);
-    transition-delay: calc(var(--reveal-step, 0) * 70ms);
-  }
-
-  .js [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .js [data-reveal] {
-      transform: none;
-      transition: opacity 200ms ease;
-      transition-delay: 0ms;
-    }
-  }
-
   .visually-hidden {
     position: absolute;
     width: 1px;
@@ -271,14 +249,5 @@
 
   .num {
     font-variant-numeric: tabular-nums;
-  }
-
-  .placeholder {
-    background: var(--sheet);
-    color: var(--ink-2);
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-    padding: 20px;
-    border-radius: var(--radius-sheet);
   }
 }
