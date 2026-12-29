@@ -7,22 +7,31 @@ import MarkedImage from './MarkedImage.astro';
 const repo = 'https://github.com/PrielKrishtal/clarity-scan';
 
 const onPhoto = [
-  { id: 'merchant', name: 'Merchant', area: [58, 76, 256, 40], number: [350, 96] },
-  { id: 'date', name: 'Date', area: [650, 202, 220, 36], number: [898, 220] },
-  { id: 'tax', name: 'Tax', area: [616, 521, 256, 32], number: [580, 537] },
-  { id: 'total', name: 'Total', area: [652, 553, 220, 32], number: [898, 569] },
+  { id: 'merchant', name: 'Merchant', area: [60, 80, 250, 32], number: [350, 96] },
+  { id: 'date', name: 'Date', area: [652, 205, 216, 30], number: [898, 220] },
+  { id: 'tax', name: 'Tax', area: [618, 524, 252, 26], number: [580, 537] },
+  { id: 'total', name: 'Total', area: [654, 557, 216, 26], number: [898, 576] },
 ];
 const onForm = [
-  { id: 'merchant', name: 'Merchant', area: [8, 60, 478, 64], number: [126, 72] },
-  { id: 'date', name: 'Date', area: [8, 129, 358, 65], number: [59, 140] },
-  { id: 'tax', name: 'Tax', area: [364, 198, 358, 65], number: [459, 210] },
-  { id: 'total', name: 'Total', area: [8, 198, 358, 65], number: [96, 210] },
+  { id: 'merchant', name: 'Merchant', area: [14, 84, 465, 36], number: [224, 102] },
+  { id: 'date', name: 'Date', area: [14, 152, 346, 38], number: [118, 171] },
+  { id: 'tax', name: 'Tax', area: [370, 222, 346, 36], number: [457, 240] },
+  { id: 'total', name: 'Total', area: [14, 222, 346, 36], number: [108, 240] },
 ];
 const onPhoneForm = [
-  { id: 'merchant', name: 'Merchant', area: [8, 60, 358, 64], number: [126, 72] },
-  { id: 'date', name: 'Date', area: [8, 129, 358, 65], number: [59, 140] },
-  { id: 'tax', name: 'Tax', area: [8, 267, 358, 65], number: [103, 279] },
-  { id: 'total', name: 'Total', area: [8, 198, 358, 65], number: [96, 210] },
+  { id: 'merchant', name: 'Merchant', area: [14, 84, 347, 36], number: [224, 102] },
+  { id: 'date', name: 'Date', area: [14, 152, 346, 38], number: [118, 171] },
+  { id: 'tax', name: 'Tax', area: [14, 291, 346, 36], number: [101, 309] },
+  { id: 'total', name: 'Total', area: [14, 222, 346, 36], number: [108, 240] },
+];
+
+// Drawn on a 1240 by 340 grid: the photo takes the first 438 units and the form starts at 510.
+// Each line keeps to empty paper and empty form, so it never runs over text.
+const arrows = [
+  { id: 'merchant', line: 'M178 45C235 8 380 6 430 22S468 102 522 102', tip: 'M515 98l7 4-7 4' },
+  { id: 'date', line: 'M434 103C480 103 476 171 522 171', tip: 'M515 167l7 4-7 4' },
+  { id: 'tax', line: 'M409 249C462 249 452 198 506 198H930C985 198 1010 200 1010 220', tip: 'M1006 213l4 7 4-7' },
+  { id: 'total', line: 'M434 270C480 270 476 240 522 240', tip: 'M515 236l7 4-7 4' },
 ];
 const formAlt =
   'The Receipt Details form in ClarityScan. Merchant: Israel Israeli - Software Solutions. Date: 03/21/2026. Total price: 2301.00 shekels. Tax amount: 351.00 shekels.';
@@ -51,15 +60,15 @@ const formAlt =
     <p><a class="link" href={repo}>ClarityScan on GitHub</a></p>
   </div>
 
-  <div class="pair">
+  <div class="pair" data-pair>
     <figure data-from="left">
       <figcaption>Crumpled invoice photo</figcaption>
       <MarkedImage
         src={receipt}
         alt="Photo of a crumpled invoice from Israel Israeli Software Solutions, dated 21 March 2026, with 351.00 shekels tax and a total of 2,301.00 shekels."
         where="on the photo"
-        height={680}
-        widths={[467, 640, 934]}
+        height={725}
+        widths={[438, 640, 934]}
         sizes="(min-width: 960px) 36vw, 90vw"
         fields={onPhoto}
       />
@@ -70,8 +79,50 @@ const formAlt =
       {/* The same screenshot cut into one column, without currency and category: the wide one is too small on a phone. */}
       <div class="narrow"><MarkedImage src={phoneForm} alt={formAlt} where="in the app" fields={onPhoneForm} /></div>
     </figure>
+    <svg class="arrows" viewBox="0 0 1240 340" aria-hidden="true">
+      {
+        arrows.map(({ id, line, tip }) => (
+          <g class="arrow" data-field={id} data-arrow>
+            <path class="line" d={line} pathLength="1" />
+            <path class="tip" d={tip} />
+          </g>
+        ))
+      }
+    </svg>
   </div>
 </section>
+
+<script>
+  const pair = document.querySelector<HTMLElement>('[data-pair]')!;
+  const arrows = [...pair.querySelectorAll('[data-arrow]')];
+  let timers: number[] = [];
+
+  function hideArrows() {
+    timers.forEach(clearTimeout);
+    arrows.forEach((arrow) => arrow.classList.remove('is-shown'));
+  }
+
+  // Shows the arrows one by one, once. The first waits until the images have slid into place.
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      timers = arrows.map((arrow, i) => setTimeout(() => arrow.classList.add('is-shown'), 700 + i * 500));
+      timers.push(setTimeout(hideArrows, 3300));
+    },
+    { threshold: 0.75 },
+  );
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) observer.observe(pair);
+
+  // From here on each number shows its own arrow, so the first round stops.
+  ['pointerover', 'focusin'].forEach((type) =>
+    pair.addEventListener(type, ({ target }) => {
+      if (!(target as Element).closest('button')) return;
+      observer.disconnect();
+      hideArrows();
+    }),
+  );
+</script>
 
 <style>
   .title,
@@ -86,8 +137,36 @@ const formAlt =
   }
 
   .pair {
+    position: relative;
     display: grid;
     gap: 28px;
+  }
+
+  .arrows {
+    display: none;
+  }
+
+  /* Leaving a number fades its arrow out first, and only then rolls the line back. */
+  .arrow {
+    fill: none;
+    /* Halfway between the two blues, so it shows on the white images and on the dark page. */
+    stroke: color-mix(in srgb, var(--block), var(--accent));
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: var(--marked, 0);
+    transition: opacity 200ms ease;
+  }
+
+  .line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--marked, 0));
+    transition: stroke-dashoffset var(--draw, 0s) var(--ease-in-out) var(--draw-wait, 200ms);
+  }
+
+  .tip {
+    opacity: var(--marked, 0);
+    transition: opacity 120ms ease var(--tip-wait, 0s);
   }
 
   figcaption {
@@ -99,12 +178,16 @@ const formAlt =
     display: none;
   }
 
-  /* Pointing at a number, tapping it or reaching it with Tab marks its field on both images. */
+  /* Pointing at a number, tapping it or reaching it with Tab marks its field on both images and draws its arrow. */
   .pair:has(button[data-field="merchant"]:is(:hover, :focus-visible)) :global([data-field="merchant"]),
   .pair:has(button[data-field="date"]:is(:hover, :focus-visible)) :global([data-field="date"]),
   .pair:has(button[data-field="tax"]:is(:hover, :focus-visible)) :global([data-field="tax"]),
-  .pair:has(button[data-field="total"]:is(:hover, :focus-visible)) :global([data-field="total"]) {
+  .pair:has(button[data-field="total"]:is(:hover, :focus-visible)) :global([data-field="total"]),
+  .is-shown {
     --marked: 1;
+    --draw: 500ms;
+    --draw-wait: 0s;
+    --tip-wait: 380ms;
   }
 
   @media (min-width: 640px) {
@@ -128,11 +211,27 @@ const formAlt =
       gap: 12px;
     }
 
-    /* The columns follow the shapes of the two images, so both end at the same height. */
+    /* The same 1240 by 340 grid as the arrows, so the two images also end at the same height. */
     .pair {
       grid-column: 1 / -1;
-      grid-template-columns: minmax(0, 467fr) minmax(0, 730fr);
-      gap: clamp(24px, 3vw, 40px);
+      grid-template-columns: minmax(0, 438fr) minmax(0, 730fr);
+      gap: calc(72 / 1240 * 100%);
+    }
+
+    .arrows {
+      position: absolute;
+      inset: auto 0 0;
+      display: block;
+      width: 100%;
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrow,
+    .line,
+    .tip {
+      transition: none;
     }
   }
 </style>

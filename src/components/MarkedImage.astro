@@ -1,5 +1,5 @@
 ---
-/** An image with numbered fields. The numbers and highlights are placed in pixels of the original image. */
+/** An image with numbered fields. The numbers and outlines are placed in pixels of the original image. */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
@@ -12,7 +12,7 @@ interface Props {
   height?: number;
   widths?: number[];
   sizes?: string;
-  /** The area to highlight (left, top, width, height) and the centre of the number (left, top). */
+  /** The outlined area (left, top, width, height) and the centre of the number (left, top). */
   fields: { id: string; name: string; area: number[]; number: number[] }[];
 }
 
@@ -26,7 +26,7 @@ const y = (pixels: number) => `${(pixels / height) * 100}%`;
   {
     fields.map(({ id, area: [left, top, width, tall] }) => (
       <span
-        class="highlight"
+        class="area"
         data-field={id}
         style={`left: ${x(left)}; top: ${y(top)}; width: ${x(width)}; height: ${y(tall)}`}
       />
@@ -60,18 +60,28 @@ const y = (pixels: number) => `${(pixels / height) * 100}%`;
   }
 
   /* The images are white in both themes, so the marks use the block colour, which is dark enough in both. */
-  .highlight {
+  .area {
     position: absolute;
+    border: 1px solid var(--block);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .area::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
     border: 2px solid var(--block);
-    background: color-mix(in srgb, var(--block) 14%, transparent);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--block) 16%, transparent);
     opacity: var(--marked, 0);
     transition: opacity 180ms ease;
-    pointer-events: none;
   }
 
   /* The button is larger than the number it shows, so it is easy to tap. */
   button {
     position: absolute;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 40px;
@@ -105,7 +115,7 @@ const y = (pixels: number) => `${(pixels / height) * 100}%`;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .highlight,
+    .area::after,
     .number {
       transition: none;
     }
