@@ -14,5 +14,5 @@ export const words = parts.flatMap(({ text, cut }) => text.split(' ').map((word)
 
 export const english = {
   full: 'Hi, I filed a claim for a car accident three weeks ago and still haven’t heard back. Could you check on it?',
-  short: 'I filed a claim three weeks ago haven’t heard back.',
+  short: 'I filed a claim three weeks ago, haven’t heard back.',
 };

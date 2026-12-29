@@ -15,6 +15,12 @@ const repo = 'https://github.com/PrielKrishtal/hebrew-prompt-compression';
         Hebrew costs more to send to an AI model than English. We are building a tool that cuts the extra words first.
       </span>
     </p>
+    <p class="result mask quiet">
+      <span data-slide>
+        Early result on 48 test cases: our teacher model cuts 45% of the tokens and gets 94.4% of answers right, against
+        95.8% with the full text.
+      </span>
+    </p>
     <p><a class="link" href={repo}>Hebrew prompt compression on GitHub</a></p>
   </div>
 
@@ -72,6 +78,10 @@ const repo = 'https://github.com/PrielKrishtal/hebrew-prompt-compression';
 
   .status {
     font-weight: 600;
+  }
+
+  .result {
+    max-width: 46ch;
   }
 
   .example {
