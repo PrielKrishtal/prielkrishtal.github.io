@@ -8,25 +8,3 @@ export const profile = {
   github: { url: 'https://github.com/PrielKrishtal', label: 'github.com/PrielKrishtal' },
   linkedin: { url: 'https://www.linkedin.com/in/prielkrishtal', label: 'linkedin.com/in/prielkrishtal' },
 } as const;
-
-export const about = {
-  bio: 'Final-year Computer Science student at Afeka College of Engineering. I design, build and deploy software end to end, with a focus on reliable backend systems and applied AI.',
-  education: 'B.Sc. Computer Science, expected August 2027.',
-  tools: [
-    'Python',
-    'SQL',
-    'C',
-    'Java',
-    'FastAPI',
-    'Pydantic',
-    'SQLAlchemy',
-    'PostgreSQL',
-    'Redis Streams',
-    'Hugging Face',
-    'OpenCV',
-    'Docker',
-    'GitHub Actions',
-    'Bash',
-    'Oracle Cloud',
-  ],
-};
