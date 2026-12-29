@@ -1,5 +1,5 @@
 ---
-import { replays, stepNames } from '../data/filings';
+import { alert, replays, stepNames } from '../data/filings';
 
 const repo = 'https://github.com/PrielKrishtal/filingbot';
 const [start] = replays;
@@ -17,15 +17,15 @@ const [start] = replays;
 
   <article class="alert" aria-label="A real alert from FilingBot" data-from="left">
     <p class="quiet">A real alert it sent me on Telegram</p>
-    <p class="headline">MEDIUM SIGNAL · GF — BUY $155.1K</p>
+    <p class="headline">{alert.headline}</p>
     <p>
-      <strong>Saba Capital Management, L.P.</strong> — 10% Owner<br />
-      NEW GERMANY FUND INC
+      <strong>{alert.owner}</strong> — {alert.role}<br />
+      {alert.issuer}
     </p>
     <p>
-      Buy: 15,042 shares @ $10.31<br />
+      {alert.trade}<br />
       Holdings after: 3,791,041 shares<br />
-      Filed: Oct 20, 2026 · 10b5-1 plan: No
+      {alert.filed} · 10b5-1 plan: No
     </p>
     <p>
       <strong>Why it matters</strong><br />

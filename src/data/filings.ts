@@ -1,4 +1,4 @@
-/** What FilingBot does with four filings, step by step. Follows the code in the FilingBot repository. */
+/** A real FilingBot alert, and what the bot does with four filings. Follows the code in the FilingBot repository. */
 
 export interface Replay {
   id: string;
@@ -8,6 +8,16 @@ export interface Replay {
   steps: string[];
   result: string;
 }
+
+/** The parts of a real Telegram alert that the first screen and the FilingBot section both show. */
+export const alert = {
+  headline: 'MEDIUM SIGNAL · GF — BUY $155.1K',
+  owner: 'Saba Capital Management, L.P.',
+  role: '10% Owner',
+  issuer: 'NEW GERMANY FUND INC',
+  trade: 'Buy: 15,042 shares @ $10.31',
+  filed: 'Filed: Oct 20, 2026',
+};
 
 export const stepNames = ['Save it', 'Check the rules', 'Ask the LLM'] as const;
 
