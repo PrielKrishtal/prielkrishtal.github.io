@@ -1,26 +1,44 @@
 ---
-import { Image } from 'astro:assets';
+import form from '../assets/screenshots/clarityscan-form.png';
+import phoneForm from '../assets/screenshots/clarityscan-form-phone.png';
 import receipt from '../assets/screenshots/clarityscan-before.png';
+import MarkedImage from './MarkedImage.astro';
 
 const repo = 'https://github.com/PrielKrishtal/clarity-scan';
 
-// Positions are pixels on the photo, so each value sits on the line of paper it was read from.
-const fields = [
-  { label: 'Date', value: '03/21/2026', y: 220 },
-  { label: 'Net amount', value: '₪ 1950.00', y: 505 },
-  { label: 'Tax amount', value: '₪ 351.00', y: 537 },
-  { label: 'Total', value: '₪ 2301.00', y: 569 },
+const onPhoto = [
+  { id: 'merchant', name: 'Merchant', area: [58, 76, 256, 40], number: [350, 96] },
+  { id: 'date', name: 'Date', area: [650, 202, 220, 36], number: [898, 220] },
+  { id: 'tax', name: 'Tax', area: [616, 521, 256, 32], number: [580, 537] },
+  { id: 'total', name: 'Total', area: [652, 553, 220, 32], number: [898, 569] },
 ];
+const onForm = [
+  { id: 'merchant', name: 'Merchant', area: [8, 60, 478, 64], number: [126, 72] },
+  { id: 'date', name: 'Date', area: [8, 129, 358, 65], number: [59, 140] },
+  { id: 'tax', name: 'Tax', area: [364, 198, 358, 65], number: [459, 210] },
+  { id: 'total', name: 'Total', area: [8, 198, 358, 65], number: [96, 210] },
+];
+const onPhoneForm = [
+  { id: 'merchant', name: 'Merchant', area: [8, 60, 358, 64], number: [126, 72] },
+  { id: 'date', name: 'Date', area: [8, 129, 358, 65], number: [59, 140] },
+  { id: 'tax', name: 'Tax', area: [8, 267, 358, 65], number: [103, 279] },
+  { id: 'total', name: 'Total', area: [8, 198, 358, 65], number: [96, 210] },
+];
+const formAlt =
+  'The Receipt Details form in ClarityScan. Merchant: Israel Israeli - Software Solutions. Date: 03/21/2026. Total price: 2301.00 shekels. Tax amount: 351.00 shekels.';
 ---
 
 <section id="clarityscan" class="section wrap clarityscan" aria-labelledby="clarityscan-title" data-section>
   <div class="rule" aria-hidden="true" data-draw></div>
 
-  <div class="story">
+  <div class="title">
     <h2 id="clarityscan-title"><span class="mask"><span data-slide>ClarityScan</span></span></h2>
     <p class="lead mask">
       <span data-slide>It turns photos of crumpled receipts, in Hebrew or English, into clean expense data.</span>
     </p>
+  </div>
+
+  <div class="story">
     <p class="mask">
       <span data-slide>
         OpenCV cleans up the photo and Google Cloud Vision reads the text. No LLM. The app answers an upload in under
@@ -33,208 +51,88 @@ const fields = [
     <p><a class="link" href={repo}>ClarityScan on GitHub</a></p>
   </div>
 
-  <figure data-from="left">
-    <div class="compare" data-compare>
-      <Image
-        class="photo"
+  <div class="pair">
+    <figure data-from="left">
+      <figcaption>Crumpled invoice photo</figcaption>
+      <MarkedImage
         src={receipt}
-        alt="Photo of a crumpled invoice from Israel Israeli Software Solutions, dated 21 March 2026, with a total of 2,301.00 shekels."
-        widths={[640, 934]}
-        sizes="(min-width: 960px) 52vw, 170vw"
+        alt="Photo of a crumpled invoice from Israel Israeli Software Solutions, dated 21 March 2026, with 351.00 shekels tax and a total of 2,301.00 shekels."
+        where="on the photo"
+        height={680}
+        widths={[467, 640, 934]}
+        sizes="(min-width: 960px) 36vw, 90vw"
+        fields={onPhoto}
       />
-      <dl class="data">
-        <div class="merchant">
-          <dt class="sr-only">Merchant</dt>
-          <dd>Israel Israeli - Software Solutions</dd>
-        </div>
-        {
-          fields.map(({ label, value, y }) => (
-            <div class="field" style={`--y: ${y}`}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <input type="range" min="0" max="100" value="50" autocomplete="off" aria-label="How much of the photo to show" />
-      <span class="line" aria-hidden="true"><span class="grip"></span></span>
-    </div>
-    <figcaption>Drag the line. Left is the photo, right is what ClarityScan read from it.</figcaption>
-  </figure>
+    </figure>
+    <figure data-from="right">
+      <figcaption>Fields extracted by ClarityScan</figcaption>
+      <div class="wide"><MarkedImage src={form} alt={formAlt} where="in the app" fields={onForm} /></div>
+      {/* The same screenshot cut into one column, without currency and category: the wide one is too small on a phone. */}
+      <div class="narrow"><MarkedImage src={phoneForm} alt={formAlt} where="in the app" fields={onPhoneForm} /></div>
+    </figure>
+  </div>
 </section>
 
-<script>
-  const compare = document.querySelector<HTMLElement>('[data-compare]')!;
-  const input = compare.querySelector('input')!;
-
-  function show(percent: number) {
-    input.value = String(percent);
-    compare.style.setProperty('--at', `${percent}%`);
-  }
-
-  function follow({ clientX }: MouseEvent) {
-    const { left, width } = compare.getBoundingClientRect();
-    show(Math.min(100, Math.max(0, ((clientX - left) / width) * 100)));
-  }
-
-  input.addEventListener('input', () => show(input.valueAsNumber));
-  compare.addEventListener('pointerdown', ({ pointerId }) => compare.setPointerCapture(pointerId));
-  compare.addEventListener('pointermove', (event) => {
-    if (compare.hasPointerCapture(event.pointerId)) follow(event);
-  });
-  compare.addEventListener('click', follow);
-</script>
-
 <style>
+  .title,
   .story {
     display: grid;
     align-content: start;
     gap: 16px;
   }
 
-  .story p:not(.lead) {
-    max-width: 46ch;
+  .story p {
+    max-width: 52ch;
   }
 
-  /* The part of the photo in view, in photo pixels. Phones get a closer crop so the values stay readable. */
-  .compare {
-    --at: 34%;
-    --x0: 384;
-    --y0: 56;
-    --w: 550;
-    --h: 568;
-    position: relative;
-    container-type: inline-size;
-    aspect-ratio: var(--w) / var(--h);
-    overflow: clip;
-    border: 1px solid var(--line);
-    cursor: ew-resize;
-    touch-action: pan-y;
-    user-select: none;
-  }
-
-  .photo {
-    position: absolute;
-    left: calc(var(--x0) / var(--w) * -100%);
-    top: calc(var(--y0) / var(--h) * -100%);
-    width: calc(934 / var(--w) * 100%);
-    max-width: none;
-    height: auto;
-    pointer-events: none;
-  }
-
-  .data {
-    position: absolute;
-    inset: 0;
-    background: var(--panel);
-    clip-path: inset(0 0 0 var(--at));
-    font-size: clamp(0.8125rem, 2.4cqw, 1.0625rem);
-    line-height: 1.2;
-  }
-
-  .field,
-  .merchant {
-    position: absolute;
-    top: calc((var(--y) - var(--y0)) / var(--h) * 100%);
-    transform: translateY(-50%);
-  }
-
-  .field {
-    left: calc((590 - var(--x0)) / var(--w) * 100%);
-    right: calc((var(--x0) + var(--w) - 860) / var(--w) * 100%);
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .merchant {
-    --y: 96;
-    left: calc((590 - var(--x0)) / var(--w) * 100%);
-    font-weight: 600;
-  }
-
-  dt {
-    color: var(--quiet);
-  }
-
-  dd {
-    font-weight: 600;
-  }
-
-  .field:last-child dt {
-    color: inherit;
-    font-weight: 600;
-  }
-
-  input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .line {
-    position: absolute;
-    inset: 0 auto 0 var(--at);
-    width: 3px;
-    margin-left: -1.5px;
-    background: var(--accent);
-    pointer-events: none;
-  }
-
-  .grip {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 44px;
-    height: 28px;
-    transform: translate(-50%, -50%);
-    border: 3px solid var(--accent);
-    border-radius: 4px;
-    background: linear-gradient(90deg, var(--accent) 50%, var(--panel) 50%);
-  }
-
-  input:focus-visible + .line .grip {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+  .pair {
+    display: grid;
+    gap: 28px;
   }
 
   figcaption {
-    margin-top: 12px;
-    color: var(--quiet);
-    font-size: 0.9375rem;
+    margin-bottom: 12px;
+    font-weight: 600;
   }
 
-  :global(html:not(.js)) input,
-  :global(html:not(.js)) .grip {
+  .wide {
     display: none;
   }
 
+  /* Pointing at a number, tapping it or reaching it with Tab marks its field on both images. */
+  .pair:has(button[data-field="merchant"]:is(:hover, :focus-visible)) :global([data-field="merchant"]),
+  .pair:has(button[data-field="date"]:is(:hover, :focus-visible)) :global([data-field="date"]),
+  .pair:has(button[data-field="tax"]:is(:hover, :focus-visible)) :global([data-field="tax"]),
+  .pair:has(button[data-field="total"]:is(:hover, :focus-visible)) :global([data-field="total"]) {
+    --marked: 1;
+  }
+
   @media (min-width: 640px) {
-    .compare {
-      --at: 50%;
-      --x0: 0;
-      --y0: 0;
-      --w: 934;
-      --h: 660;
+    .wide {
+      display: block;
     }
 
-    .merchant {
-      left: calc(70 / var(--w) * 100%);
+    .narrow {
+      display: none;
     }
   }
 
   @media (min-width: 960px) {
     .clarityscan {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: clamp(48px, 6vw, 96px);
-    }
-
-    figure {
-      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 40px clamp(48px, 6vw, 96px);
     }
 
     .story {
-      grid-area: 1 / 2;
+      align-content: end;
+      gap: 12px;
+    }
+
+    /* The columns follow the shapes of the two images, so both end at the same height. */
+    .pair {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 467fr) minmax(0, 730fr);
+      gap: clamp(24px, 3vw, 40px);
     }
   }
 </style>

@@ -151,13 +151,6 @@ function prepareSections(includeVisible: boolean) {
   const block = one('[data-open]')!;
   playInView(block.parentElement!, () => from(block, { scaleY: 0.02, ease: 'power3.inOut' }));
 
-  const compare = one('[data-compare]')!;
-  playInView(compare, () => {
-    const wipe = from(compare, { '--at': '100%', duration: 1.1, delay: 0.3, ease: 'power3.inOut', clearProps: '--at' });
-    ['pointerdown', 'input'].forEach((type) => compare.addEventListener(type, () => wipe.kill(), { once: true }));
-    return wipe;
-  });
-
   return () => {
     const observer = new IntersectionObserver(
       (entries) => {
