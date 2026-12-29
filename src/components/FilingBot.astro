@@ -1,5 +1,7 @@
 ---
-import { alert, replays, stepNames } from '../data/filings';
+import { Image } from 'astro:assets';
+import alert from '../assets/screenshots/filingbot-alert.png';
+import { alertFacts, alertReasoning, replays, stepNames } from '../data/filings';
 
 const repo = 'https://github.com/PrielKrishtal/filingbot';
 const [start] = replays;
@@ -15,24 +17,16 @@ const [start] = replays;
     </p>
   </div>
 
-  <article class="alert" aria-label="A real alert from FilingBot" data-from="left">
-    <p class="quiet">A real alert it sent me on Telegram</p>
-    <p class="headline">{alert.headline}</p>
-    <p>
-      <strong>{alert.owner}</strong> — {alert.role}<br />
-      {alert.issuer}
-    </p>
-    <p>
-      {alert.trade}<br />
-      Holdings after: 3,791,041 shares<br />
-      {alert.filed} · 10b5-1 plan: No
-    </p>
-    <p>
-      <strong>Why it matters</strong><br />
-      The filing shows an open-market purchase (code P) of 15,042 shares for $155,083, well above the $100K threshold
-      and not executed under a 10b5-1 plan, indicating the trade was discretionary. […]
-    </p>
-  </article>
+  <figure class="alert" data-from="left">
+    <Image
+      src={alert}
+      alt={`Telegram alert from FilingBot. ${alertFacts} ${alertReasoning}`}
+      widths={[360, 480, 720, 1156]}
+      sizes="(min-width: 540px) 480px, 90vw"
+      quality={90}
+    />
+    <figcaption>A real alert. The AI writes the reasoning.</figcaption>
+  </figure>
 
   <div class="story">
     <p class="mask">
@@ -115,25 +109,18 @@ const [start] = replays;
   }
 
   .alert {
-    display: grid;
-    align-content: start;
-    gap: 16px;
-    padding: 20px;
-    background: var(--panel);
-    border: 1px solid var(--line);
+    max-width: 480px;
+  }
+
+  .alert :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    color: var(--quiet);
     font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-
-  .headline {
-    font-size: clamp(1.3125rem, 1.1rem + 0.9vw, 1.75rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-
-  strong {
-    font-weight: 600;
   }
 
   legend {
@@ -226,8 +213,6 @@ const [start] = replays;
 
     .alert {
       grid-area: 2 / 1;
-      padding: 28px 32px;
-      gap: 20px;
     }
 
     .story {
