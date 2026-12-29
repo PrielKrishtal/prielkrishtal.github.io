@@ -1,5 +1,10 @@
 ---
+import { Image } from 'astro:assets';
+import alert from '../assets/screenshots/filingbot-telegram-alert.png';
+import receipt from '../assets/screenshots/clarityscan-before.png';
 import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { words } from '../data/sentence';
 
 const [first, last] = profile.name.split(' ');
 // Hyphenated words such as "full-time" must not break across lines.
@@ -18,30 +23,52 @@ const seeking = profile.seeking.split(/(\S+-\S+)/);
       </span></p>
   </div>
 
-  <div class="result">
+  <div class="projects">
     <div class="slab" data-shape="hero" aria-hidden="true"></div>
-    <article class="alert" aria-label="A real alert from FilingBot" data-panel>
-      <header data-row>
-        <span class="from">FilingBot</span>
-        <span class="note">A real alert it sent me on Telegram</span>
-      </header>
-      <p class="headline" data-row>MEDIUM SIGNAL · GF — BUY $155.1K</p>
-      <p data-row>
-        <strong>Saba Capital Management, L.P.</strong> — 10% Owner<br />
-        NEW GERMANY FUND INC
+    <div class="panel" data-panel>
+      {/* The sentences below say the same thing, so the pictures stay out of the way of screen readers. */}
+      <div class="window" aria-hidden="true" data-row>
+        <div class="strip">
+          <div class="preview from-filingbot">
+            <Image src={alert} alt="" width={389} height={340} fit="cover" position="top" loading="eager" />
+          </div>
+          <div class="preview from-clarityscan">
+            <Image src={receipt} alt="" widths={[360, 720]} sizes="360px" loading="eager" fetchpriority="low" />
+            <p>
+              <span>Date</span><b>03/21/2026</b>
+              <span>Tax</span><b>₪ 351.00</b>
+              <span>Total</span><b>₪ 2301.00</b>
+            </p>
+          </div>
+          <div class="preview from-final-project">
+            <p lang="he" dir="rtl">
+              {words.map(({ word, cut }) => [cut ? <s>{word}</s> : <span>{word}</span>, ' '])}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="sr-only">My projects</legend>
+        <div class="choices">
+          {
+            projects.map(({ id, name, summary }, index) => (
+              <label>
+                <input type="radio" name="project" value={id} checked={index === 0} autocomplete="off" />
+                <span class="choice" data-row>
+                  <span class="choice-label">{name}</span>
+                  <span class="choice-detail">{summary}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <p class="links" data-row>
+        {projects.map(({ id, link }) => <a class="link" href={`#${id}`} data-for={id}>{link}</a>)}
       </p>
-      <p data-row>
-        Buy: 15,042 shares @ $10.31<br />
-        Holdings after: 3,791,041 shares<br />
-        Filed: Oct 20, 2026 · 10b5-1 plan: No
-      </p>
-      <p data-row>
-        <strong>Why it matters</strong><br />
-        The filing shows an open-market purchase (code P) of 15,042 shares for $155,083, well above the $100K threshold
-        and not executed under a 10b5-1 plan, indicating the trade was discretionary. […]
-      </p>
-      <p data-row><a class="link" href="#filingbot">See how it decides</a></p>
-    </article>
+    </div>
   </div>
 </section>
 
@@ -50,7 +77,7 @@ const seeking = profile.seeking.split(/(\S+-\S+)/);
     display: grid;
     gap: 44px;
     padding-top: 20px;
-    padding-bottom: 72px;
+    padding-bottom: 60px;
   }
 
   h1 {
@@ -83,7 +110,7 @@ const seeking = profile.seeking.split(/(\S+-\S+)/);
     white-space: nowrap;
   }
 
-  .result {
+  .projects {
     position: relative;
   }
 
@@ -93,51 +120,131 @@ const seeking = profile.seeking.split(/(\S+-\S+)/);
     bottom: -18px;
     left: 46%;
     right: calc(-1 * var(--gutter) - 24px);
-    background: var(--accent);
+    background: var(--block);
   }
 
-  .alert {
+  .panel {
     position: relative;
     z-index: 1;
-    display: grid;
-    gap: 16px;
-    padding: 20px;
     background: var(--panel);
     border: 1px solid var(--line);
-    font-size: 0.9375rem;
-    line-height: 1.5;
   }
 
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 16px;
+  /* The three previews sit side by side, and the chosen one slides into the window. */
+  .window {
+    overflow: clip;
+    background: var(--ground);
   }
 
-  .from {
-    font-weight: 600;
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 100%);
+    height: 200px;
+    transition: transform 520ms var(--ease-in-out);
   }
 
-  .note {
+  .panel:has([value="clarityscan"]:checked) .strip {
+    transform: translateX(-100%);
+  }
+
+  .panel:has([value="final-project"]:checked) .strip {
+    transform: translateX(-200%);
+  }
+
+  .preview {
+    display: grid;
+    overflow: clip;
+  }
+
+  .from-filingbot {
+    justify-items: center;
+    padding: 20px 20px 0;
+  }
+
+  .from-filingbot :global(img) {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .from-clarityscan {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .from-clarityscan :global(img) {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    object-position: 100% 0;
+  }
+
+  .from-clarityscan p {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    gap: 6px 12px;
+    padding: 16px;
+    background: var(--panel);
+    border-left: 3px solid var(--accent);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .from-clarityscan span {
     color: var(--quiet);
   }
 
-  .headline {
-    font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.875rem);
+  .from-clarityscan b {
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
+    text-align: right;
+    white-space: nowrap;
   }
 
-  strong {
-    font-weight: 600;
+  .from-final-project {
+    align-content: center;
+    padding: 20px;
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.5rem);
+    line-height: 1.6;
   }
 
-  .alert .link {
-    padding-block: 10px;
-    margin-block: -10px -8px;
+  .choices {
+    border-width: 1px 0;
+  }
+
+  .links {
+    display: grid;
+    padding: 6px 16px;
+  }
+
+  .links a {
+    grid-area: 1 / 1;
+    justify-self: start;
+    visibility: hidden;
+  }
+
+  .panel:has([value="filingbot"]:checked) [data-for="filingbot"],
+  .panel:has([value="clarityscan"]:checked) [data-for="clarityscan"],
+  .panel:has([value="final-project"]:checked) [data-for="final-project"] {
+    visibility: visible;
+  }
+
+  @media (min-width: 560px) {
+    .strip,
+    .from-clarityscan :global(img) {
+      height: 236px;
+    }
+
+    .from-clarityscan p {
+      padding: 24px;
+      font-size: 1rem;
+      gap: 10px 16px;
+    }
+
+    .links,
+    .choices :global(.choice) {
+      padding-inline: 24px;
+    }
   }
 
   @media (min-width: 960px) {
@@ -145,21 +252,20 @@ const seeking = profile.seeking.split(/(\S+-\S+)/);
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
       align-items: center;
       gap: clamp(48px, 6vw, 96px);
-      min-height: min(calc(100svh - var(--bar-height)), 860px);
-      padding-block: 48px 88px;
+      padding-block: 64px 92px;
     }
 
     .slab {
-      top: -44px;
-      bottom: -44px;
+      top: -40px;
+      bottom: -40px;
       left: 52%;
       right: calc(-1 * max(var(--gutter), (100vw - 1384px) / 2 + var(--gutter)) - 24px);
     }
+  }
 
-    .alert {
-      gap: 22px;
-      padding: 32px 36px;
-      font-size: 1rem;
+  @media (prefers-reduced-motion: reduce) {
+    .strip {
+      transition: none;
     }
   }
 </style>
