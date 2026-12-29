@@ -1,5 +1,6 @@
 /** The opening, the shape that links the sections, and the FilingBot replay. */
 import { gsap } from 'gsap';
+import type { ScrollTrigger as Scroller } from 'gsap/ScrollTrigger';
 
 interface Box {
   left: number;
@@ -19,7 +20,6 @@ const stage = one('[data-stage]');
 const hero = one('[data-hero]');
 const slab = one('[data-shape="hero"]');
 const rule = one('[data-shape="filingbot"]');
-const panel = one('[data-panel]');
 const replay = one('[data-replay]');
 
 function boxOf(element: HTMLElement): Box {
@@ -39,7 +39,7 @@ function createShape() {
     inset: '0 auto auto 0',
     width: `${SIZE}px`,
     height: `${SIZE}px`,
-    background: 'var(--accent)',
+    background: 'var(--block)',
     transformOrigin: '0 0',
     pointerEvents: 'none',
   });
@@ -55,12 +55,10 @@ function createShape() {
 }
 
 /**
- * Plays the opening: a line runs under the name, then opens into the slab the alert settles on.
+ * Plays the opening: a line runs under the name, then opens into the slab the project panel settles on.
  * Total length is 1.2 s. Any input jumps to the end.
  */
 function playOpening(draw: (box: Box) => void, onDone: () => void) {
-  // The CSS start positions go first, or GSAP would add its own on top of them.
-  root.classList.remove('intro');
   const THICKNESS = 6;
   const end = boxOf(slab!);
   const name = boxOf(one('[data-name]')!);
@@ -99,11 +97,8 @@ function playOpening(draw: (box: Box) => void, onDone: () => void) {
   inputs.forEach((type) => addEventListener(type, skip, { passive: true }));
 }
 
-/** Folds the slab into the line above the next section as the visitor scrolls, and slides each section in once. */
-async function linkSections(draw: (box: Box) => void) {
-  const { ScrollTrigger } = await import('gsap/ScrollTrigger');
-  gsap.registerPlugin(ScrollTrigger);
-
+/** Folds the slab into the line above the first project as the visitor scrolls. */
+function foldSlab(draw: (box: Box) => void, ScrollTrigger: typeof Scroller) {
   let from = boxOf(slab!);
   let to = boxOf(rule!);
   const travel = gsap.parseEase('power1.inOut');
@@ -114,11 +109,10 @@ async function linkSections(draw: (box: Box) => void) {
     draw({ ...box, top: box.bottom - height });
   };
 
-  // clamp() keeps every trigger reachable when a tall screen shows most of the page at once.
   ScrollTrigger.create({
     trigger: rule,
     start: 'clamp(top bottom)',
-    end: 'clamp(top 55%)',
+    end: 'clamp(top 45%)',
     onRefresh: (self) => {
       from = boxOf(slab!);
       to = boxOf(rule!);
@@ -126,21 +120,57 @@ async function linkSections(draw: (box: Box) => void) {
     },
     onUpdate: (self) => fold(self.progress),
   });
+}
 
-  gsap.from('[data-filingbot] [data-slide]', {
-    yPercent: 115,
-    duration: 0.8,
-    ease: 'power4.out',
-    stagger: 0.07,
-    scrollTrigger: { trigger: '[data-filingbot]', start: 'clamp(top 72%)', once: true },
+/**
+ * Prepares each section to slide in once: the line draws, the text rises line by line, the example comes from its side.
+ *
+ * @param includeVisible Whether sections already on screen slide in too. Only right after the opening, or they would blink.
+ * @returns A function that starts watching the sections.
+ */
+function prepareSections(includeVisible: boolean) {
+  const waiting = new Map<Element, gsap.core.Animation[]>();
+  const from = (target: gsap.TweenTarget, vars: gsap.TweenVars) =>
+    gsap.from(target, { duration: 0.8, ease: 'power4.out', paused: true, lazy: false, ...vars });
+  const playInView = (trigger: Element, animate: () => gsap.core.Animation) => {
+    if (!includeVisible && trigger.getBoundingClientRect().top < innerHeight) return;
+    waiting.set(trigger, [...(waiting.get(trigger) ?? []), animate()]);
+  };
+
+  all('[data-section]').forEach((section) => {
+    playInView(section, () => from(all('[data-slide]', section), { yPercent: 115, stagger: 0.06 }));
   });
-  gsap.from(replay, {
-    x: 96,
-    autoAlpha: 0,
-    duration: 0.8,
-    ease: 'power4.out',
-    scrollTrigger: { trigger: replay, start: 'clamp(top 78%)', once: true },
+  all('[data-draw]').forEach((line) => {
+    playInView(line.parentElement!, () => from(line, { scaleX: 0, ease: 'power3.inOut' }));
   });
+  all('[data-from]').forEach((example) => {
+    // Opacity only: hiding it with visibility would take its controls out of the Tab order.
+    playInView(example, () => from(example, { x: example.dataset.from === 'left' ? -96 : 96, opacity: 0 }));
+  });
+  // The last block opens downwards from a line, the way the first one closed.
+  const block = one('[data-open]')!;
+  playInView(block.parentElement!, () => from(block, { scaleY: 0.02, ease: 'power3.inOut' }));
+
+  const compare = one('[data-compare]')!;
+  playInView(compare, () => {
+    const wipe = from(compare, { '--at': '100%', duration: 1.1, delay: 0.3, ease: 'power3.inOut', clearProps: '--at' });
+    ['pointerdown', 'input'].forEach((type) => compare.addEventListener(type, () => wipe.kill(), { once: true }));
+    return wipe;
+  });
+
+  return () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          waiting.get(target)!.forEach((animation) => animation.play());
+        }
+      },
+      { rootMargin: '0px 0px -12%' },
+    );
+    waiting.forEach((_, trigger) => observer.observe(trigger));
+  };
 }
 
 /** Lets the slab lean a few pixels towards the pointer while the hero is on screen. */
@@ -149,18 +179,12 @@ function followPointer(shape: HTMLElement) {
   const settle = { duration: 0.7, ease: 'power3.out' };
   const shapeX = gsap.quickTo(shape, 'x', settle);
   const shapeY = gsap.quickTo(shape, 'y', settle);
-  const panelX = gsap.quickTo(panel, 'x', settle);
-  const panelY = gsap.quickTo(panel, 'y', settle);
 
   hero!.addEventListener('pointermove', ({ clientX, clientY }) => {
-    const x = clientX / innerWidth - 0.5;
-    const y = clientY / innerHeight - 0.5;
-    shapeX(x * 28);
-    shapeY(y * 28);
-    panelX(x * -8);
-    panelY(y * -8);
+    shapeX((clientX / innerWidth - 0.5) * 28);
+    shapeY((clientY / innerHeight - 0.5) * 28);
   });
-  hero!.addEventListener('pointerleave', () => [shapeX, shapeY, panelX, panelY].forEach((move) => move(0)));
+  hero!.addEventListener('pointerleave', () => [shapeX, shapeY].forEach((move) => move(0)));
 }
 
 /** Shows what happens to the chosen filing: the line runs down to the last step it reached. */
@@ -195,29 +219,39 @@ function setUpReplay() {
   replay!.addEventListener('change', (event) => show((event.target as HTMLInputElement).value));
 }
 
-function trackName() {
-  const name = one('[data-name]');
-  if (!name) return;
+/** Shows the small name in the top bar once the big one has scrolled away. */
+function trackName(name: HTMLElement) {
   new IntersectionObserver(([entry]) => root.classList.toggle('name-in-view', entry.isIntersecting), {
     rootMargin: '-64px 0px 0px',
   }).observe(name);
 }
 
-if (stage && hero && slab && rule && panel && replay) {
-  trackName();
+const name = one('[data-name]');
+if (name) trackName(name);
+else root.classList.remove('intro', 'name-in-view');
+
+if (stage && hero && slab && rule && replay) {
   setUpReplay();
 
   if (!reduceMotion) {
     const { holder, draw } = createShape();
-    const ready = () => {
-      void linkSections(draw);
-      followPointer(holder);
-    };
+    const opens = root.classList.contains('intro');
+    // The CSS start positions go first, or GSAP would add its own on top of them.
+    root.classList.remove('intro');
     root.classList.add('has-shape');
-    if (root.classList.contains('intro')) playOpening(draw, ready);
+    const watchSections = prepareSections(opens);
+    const ready = async () => {
+      watchSections();
+      followPointer(holder);
+      // Loaded after the opening, so it does not hold up the first screen.
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      gsap.registerPlugin(ScrollTrigger);
+      foldSlab(draw, ScrollTrigger);
+    };
+    if (opens) playOpening(draw, ready);
     else {
       draw(boxOf(slab));
-      ready();
+      void ready();
     }
   }
 }

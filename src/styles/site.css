@@ -8,6 +8,7 @@
   --quiet: #586379;
   --line: #d9e1ec;
   --accent: #2b57d9;
+  --block: #2b57d9;
 
   --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left, 0px));
   --bar-height: 64px;
@@ -23,6 +24,7 @@
   --quiet: #9ba7bb;
   --line: #2a354c;
   --accent: #7fb2ff;
+  --block: #2a50c2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +36,7 @@
     --quiet: #9ba7bb;
     --line: #2a354c;
     --accent: #7fb2ff;
+    --block: #2a50c2;
   }
 }
 
@@ -61,6 +64,12 @@
     font-weight: 600;
     letter-spacing: -0.04em;
     line-height: 1;
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 1.9rem + 2.6vw, 4rem);
+    /* Cancels the space built into the first letter, so headings line up with the text below. */
+    margin-left: -0.045em;
   }
 
   p {
@@ -91,6 +100,117 @@
     max-width: 1384px;
     margin-inline: auto;
     padding-inline: var(--gutter);
+  }
+
+  .section {
+    position: relative;
+    display: grid;
+    gap: 32px;
+    padding-block: 52px 88px;
+  }
+
+  /* The accent line every section starts with. */
+  .rule {
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+    height: 6px;
+    background: var(--block);
+    transform-origin: left;
+  }
+
+  .lead {
+    max-width: 40ch;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .quiet {
+    color: var(--quiet);
+  }
+
+  s {
+    color: var(--quiet);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  /* A list of radio buttons. The chosen one is underlined in the accent colour. */
+  .choices {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .choices label {
+    position: relative;
+    display: grid;
+    background: var(--panel);
+    cursor: pointer;
+  }
+
+  .choices input {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .choices input:focus-visible {
+    z-index: 1;
+    outline-offset: -2px;
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    align-content: center;
+    min-height: 60px;
+    padding: 10px 16px;
+    line-height: 1.35;
+    pointer-events: none;
+  }
+
+  .choice::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms var(--ease-out);
+  }
+
+  input:checked + .choice::after {
+    transform: none;
+  }
+
+  .choice-label {
+    font-weight: 600;
+    transition: color 150ms ease;
+  }
+
+  .choice-detail {
+    color: var(--quiet);
+    font-size: 0.9375rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    label:hover .choice-label {
+      color: var(--accent);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .section {
+      padding-block: 64px 104px;
+    }
   }
 
   .link {
@@ -129,7 +249,8 @@
 }
 
 .intro [data-panel],
-.intro [data-row] {
+.intro [data-row],
+.intro [data-section] {
   opacity: 0;
 }
 

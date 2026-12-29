@@ -2,10 +2,16 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Hero from '../components/Hero.astro';
 import FilingBot from '../components/FilingBot.astro';
+import ClarityScan from '../components/ClarityScan.astro';
+import FinalProject from '../components/FinalProject.astro';
+import Contact from '../components/Contact.astro';
 import { profile } from '../data/profile';
 ---
 
 <SiteLayout title={profile.title} description={`${profile.headline} ${profile.seeking}`}>
   <Hero />
   <FilingBot />
+  <ClarityScan />
+  <FinalProject />
+  <Contact />
 </SiteLayout>

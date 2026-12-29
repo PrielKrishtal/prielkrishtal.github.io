@@ -1,178 +1,95 @@
 ---
 import { profile } from '../data/profile';
-import { readableEmail } from '../lib/mail';
-
-const encoded = profile.emailEncoded;
 ---
 
-<section id="contact" class="contact" aria-labelledby="contact-title">
-  <div class="wrap contact-inner">
-  <h2 id="contact-title" class="section-title">Get in touch</h2>
-  <p class="lead">Email is the quickest way to reach me. CV available on request.</p>
-  <ul class="channels">
-    <li>
-      <span class="kind">Email</span>
-      <span class="value">
-        <a class="link" href="#contact" data-email={encoded} data-email-text>
-          {readableEmail(encoded)}
-        </a>
-        <button class="copy" type="button" data-email-copy={encoded} aria-label="Copy email address">
-          <span class="copy-idle">Copy</span>
-          <span class="copy-done" aria-hidden="true">Copied</span>
-        </button>
-      </span>
-    </li>
-    <li>
-      <span class="kind">LinkedIn</span>
-      <span class="value"><a class="link" href={profile.linkedin.url}>{profile.linkedin.label}</a></span>
-    </li>
-    <li>
-      <span class="kind">GitHub</span>
-      <span class="value"><a class="link" href={profile.github.url}>{profile.github.label}</a></span>
-    </li>
-  </ul>
-  <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+<section class="wrap closing" data-section>
+  <div class="about" id="about">
+    <h2><span class="mask"><span data-slide>About</span></span></h2>
+    <p class="lead mask">
+      <span data-slide>I design, build and deploy software end to end. Most of it is backend work in Python.</span>
+    </p>
+    <p class="mask">
+      <span data-slide>I am in my final year of Computer Science at Afeka and graduate in August 2027.</span>
+    </p>
+  </div>
+
+  <div class="contact" id="contact">
+    <div class="block" aria-hidden="true" data-open></div>
+    <h2><span class="mask"><span data-slide>Contact</span></span></h2>
+    <p class="lead mask">
+      <span data-slide>I am looking for a full&#8209;time or part&#8209;time software role in Israel. Email is the quickest way to reach me.</span>
+    </p>
+    <ul>
+      <li><a class="link" href="/#contact" data-email={profile.emailEncoded} data-email-text>Email me</a></li>
+      <li><a class="link" href={profile.linkedin.url}>LinkedIn</a></li>
+      <li><a class="link" href={profile.github.url}>GitHub</a></li>
+    </ul>
   </div>
 </section>
 
-<script>
-  import { decode } from '../scripts/mail';
-
-  const button = document.querySelector<HTMLButtonElement>('[data-email-copy]');
-  const status = document.querySelector<HTMLElement>('[data-copy-status]');
-  let timer = 0;
-
-  button?.addEventListener('click', async () => {
-    const value = decode(button.dataset.emailCopy ?? '');
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      return;
-    }
-    button.classList.add('is-done');
-    if (status) status.textContent = 'Email address copied.';
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      button.classList.remove('is-done');
-      if (status) status.textContent = '';
-    }, 1600);
-  });
-</script>
-
 <style>
+  .closing {
+    display: grid;
+    gap: 56px;
+  }
+
+  .about,
   .contact {
-    margin-top: var(--section-gap);
-    background: var(--card);
-    color: var(--card-ink);
-  }
-
-  .contact-inner {
-    padding-block: clamp(40px, 8vw, 120px);
-  }
-
-  .contact :global(.link) {
-    text-decoration-color: var(--extract);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .contact :global(.link:hover) {
-      color: var(--extract);
-    }
-  }
-
-  .lead {
-    max-width: 52ch;
-    font-size: var(--text-lead);
-    line-height: var(--text-lead--line-height);
-  }
-
-  .channels {
     display: grid;
-    gap: 6px;
-    margin: 32px 0 0;
-    padding: 0;
-    list-style: none;
+    align-content: start;
+    gap: 16px;
   }
 
-  li {
+  .contact {
+    position: relative;
+    padding-block: 48px max(56px, env(safe-area-inset-bottom, 0px));
+    color: #ffffff;
+  }
+
+  .block {
+    position: absolute;
+    inset: 0 calc(-1 * var(--gutter));
+    background: var(--block);
+    transform-origin: top;
+  }
+
+  .contact > :not(.block) {
+    position: relative;
+  }
+
+  ul {
     display: grid;
-    gap: 2px 24px;
-    padding: 14px 0;
+    justify-items: start;
+    gap: 4px;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   }
 
-  .kind {
-    color: var(--card-ink-2);
-    font-size: var(--text-small);
-    font-weight: 600;
-  }
-
-  .value {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    font-size: var(--text-lead);
-    font-weight: 600;
+  .contact .link {
+    color: #ffffff;
+    text-decoration-color: currentColor;
     overflow-wrap: anywhere;
   }
 
-  .copy {
-    display: inline-grid;
-    min-height: 36px;
-    padding: 0 14px;
-    border: 1.5px solid var(--card-ink);
-    border-radius: 999px;
-    background: none;
-    font-size: var(--text-small);
-    font-weight: 600;
-    transition: transform 160ms var(--ease-out);
+  .contact .link:focus-visible {
+    outline-color: #ffffff;
   }
 
-  .copy:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .copy {
-      transition:
-        transform 160ms var(--ease-out),
-        background-color 150ms ease,
-        color 150ms ease;
+  @media (min-width: 960px) {
+    .closing {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+      gap: clamp(48px, 6vw, 96px);
     }
 
-    .copy:hover {
-      background: var(--card-ink);
-      color: var(--card);
+    .about {
+      padding-block: 64px;
     }
-  }
 
-  .copy > span {
-    grid-area: 1 / 1;
-    align-self: center;
-    transition:
-      opacity 150ms ease,
-      transform 150ms var(--ease-out);
-  }
+    .contact {
+      padding: 64px 0 72px 56px;
+    }
 
-  .copy-done {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  .copy.is-done .copy-idle {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  .copy.is-done .copy-done {
-    opacity: 1;
-    transform: none;
-  }
-
-  @media (min-width: 760px) {
-    li {
-      grid-template-columns: 7rem 1fr;
-      align-items: baseline;
+    .block {
+      inset: 0 calc(-1 * max(var(--gutter), (100vw - 1384px) / 2 + var(--gutter))) 0 0;
     }
   }
 </style>

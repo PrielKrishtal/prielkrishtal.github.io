@@ -5,9 +5,9 @@ import ThemeSwitch from './ThemeSwitch.astro';
 
 <header class="top-bar">
   <div class="wrap inner">
-    <a class="name" href="#top" translate="no" data-top-name><span>{profile.name}</span></a>
+    <a class="name" href="/#top" translate="no" data-top-name><span>{profile.name}</span></a>
     <nav aria-label="Contact">
-      <a href="#contact" data-email={profile.emailEncoded}>Email</a>
+      <a href="/#contact" data-email={profile.emailEncoded}>Email</a>
       <a href={profile.linkedin.url}>LinkedIn</a>
       <a href={profile.github.url}>GitHub</a>
     </nav>
