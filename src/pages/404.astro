@@ -1,30 +1,27 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<BaseLayout title="Page not found, Priel Krishtal" description="This page does not exist." index={false}>
+<SiteLayout title="Page not found, Priel Krishtal" description="This page does not exist." index={false}>
   <section class="missing wrap">
+    <div class="rule" aria-hidden="true"></div>
     <h1>Page not found</h1>
-    <p>There is only one page on this site.</p>
-    <p><a class="button" href="/">Back to the home page</a></p>
+    <p class="lead">Everything on this site is on one page.</p>
+    <p><a class="link" href="/">Go to the home page</a></p>
   </section>
-</BaseLayout>
+</SiteLayout>
 
 <style>
   .missing {
-    padding-block: clamp(64px, 12vw, 160px);
+    position: relative;
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+    padding-block: 64px;
   }
 
   h1 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-display);
-    line-height: var(--text-display--line-height);
-    letter-spacing: -0.025em;
-  }
-
-  p {
-    margin-top: 20px;
-    font-size: var(--text-lead);
+    font-size: clamp(3rem, 1.6rem + 5vw, 6rem);
+    margin-left: -0.045em;
   }
 </style>

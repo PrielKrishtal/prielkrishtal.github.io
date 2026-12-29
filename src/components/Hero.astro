@@ -1,0 +1,301 @@
+---
+import { Image } from 'astro:assets';
+import alert from '../assets/screenshots/filingbot-alert-top.png';
+import receipt from '../assets/screenshots/clarityscan-before.png';
+import { alertFacts } from '../data/filings';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { words } from '../data/sentence';
+
+const [first, last] = profile.name.split(' ');
+// Hyphenated words such as "full-time" must not break across lines.
+const seeking = profile.seeking.split(/(\S+-\S+)/);
+---
+
+<section class="hero wrap" aria-labelledby="name" data-hero>
+  <div class="intro-text">
+    <h1 id="name" translate="no" data-name>
+      <span class="mask"><span data-rise>{first}</span></span>{' '}
+      <span class="mask"><span data-rise>{last}</span></span>
+    </h1>
+    <p class="role mask"><span data-rise>{profile.headline}</span></p>
+    <p class="about mask"><span data-rise>
+        {seeking.map((part) => (part.includes('-') ? <span class="whole">{part}</span> : part))}
+      </span></p>
+  </div>
+
+  <div class="projects">
+    <div class="slab" data-shape="hero" aria-hidden="true"></div>
+    <div class="panel" data-panel>
+      <div class="window" data-row>
+        <div class="strip">
+          <figure class="preview">
+            <Image
+              class="card"
+              src={alert}
+              alt={`Telegram alert from FilingBot. ${alertFacts}`}
+              widths={[300, 420, 600, 840, 1156]}
+              sizes="(min-width: 480px) 420px, 88vw"
+              quality={90}
+              loading="eager"
+            />
+            <figcaption>A real alert from my bot, shortened.</figcaption>
+          </figure>
+          {/* The sentences below say what these two show, so they stay out of the way of screen readers. */}
+          <figure class="preview" aria-hidden="true">
+            <div class="card from-clarityscan">
+              <Image src={receipt} alt="" widths={[240, 480]} sizes="240px" loading="eager" fetchpriority="low" />
+              <p>
+                <span>Date</span><b>03/21/2026</b>
+                <span>Tax</span><b>₪ 351.00</b>
+                <span>Total</span><b>₪ 2301.00</b>
+              </p>
+            </div>
+            <figcaption>An invoice photo, and what the app read.</figcaption>
+          </figure>
+          <figure class="preview" aria-hidden="true">
+            <div class="card from-final-project">
+              <p lang="he" dir="rtl">
+                {words.map(({ word, cut }) => [cut ? <s>{word}</s> : <span>{word}</span>, ' '])}
+              </p>
+            </div>
+            <figcaption>The crossed-out words get cut.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="sr-only">My projects</legend>
+        <div class="choices">
+          {
+            projects.map(({ id, name, summary }, index) => (
+              <label>
+                <input type="radio" name="project" value={id} checked={index === 0} autocomplete="off" />
+                <span class="choice" data-row>
+                  <span class="choice-label">{name}</span>
+                  <span class="choice-detail">{summary}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <p class="links" data-row>
+        {projects.map(({ id, link }) => <a class="link" href={`#${id}`} data-for={id}>{link}</a>)}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding-top: 20px;
+    padding-bottom: 60px;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 1.6rem + 6.6vw, 7rem);
+    line-height: 0.94;
+    /* Cancels the space built into the letter P, so the name lines up with the text below. */
+    margin-left: -0.045em;
+  }
+
+  .intro-text > p {
+    text-wrap: balance;
+  }
+
+  .role {
+    max-width: 22ch;
+    margin-top: 26px;
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .about {
+    max-width: 44ch;
+    margin-top: 16px;
+    color: var(--quiet);
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+
+  .projects {
+    position: relative;
+  }
+
+  .slab {
+    position: absolute;
+    top: -18px;
+    bottom: -18px;
+    left: 46%;
+    right: calc(-1 * var(--gutter) - 24px);
+    background: var(--block);
+  }
+
+  .panel {
+    position: relative;
+    z-index: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  /* The three previews sit side by side, and the chosen one slides into the window. */
+  .window {
+    overflow: clip;
+    background: var(--ground);
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 100%);
+    transition: transform 520ms var(--ease-in-out);
+  }
+
+  .panel:has([value="clarityscan"]:checked) .strip {
+    transform: translateX(-100%);
+  }
+
+  .panel:has([value="final-project"]:checked) .strip {
+    transform: translateX(-200%);
+  }
+
+  .preview {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  /* All three cards take the shape of the alert screenshot, down to its round corners. */
+  .preview :global(.card) {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 1156 / 580;
+    border-radius: 3.7% / 7.4%;
+  }
+
+  div.card {
+    display: grid;
+    overflow: clip;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  figcaption {
+    width: 100%;
+    max-width: 420px;
+    color: var(--quiet);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .from-clarityscan {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .from-clarityscan :global(img) {
+    width: 100%;
+    /* Takes the height of the card instead of setting it. */
+    height: 0;
+    min-height: 100%;
+    object-fit: cover;
+    object-position: 100% 0;
+  }
+
+  .from-clarityscan p {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    gap: 6px 12px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .from-clarityscan span {
+    color: var(--quiet);
+  }
+
+  .from-clarityscan b {
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .from-final-project {
+    align-content: center;
+    padding: 8px 16px;
+    font-size: clamp(1.125rem, 0.85rem + 1.2vw, 1.5rem);
+    line-height: 1.5;
+  }
+
+  .choices {
+    border-width: 1px 0;
+  }
+
+  .links {
+    display: grid;
+    padding: 6px 16px;
+  }
+
+  .links a {
+    grid-area: 1 / 1;
+    justify-self: start;
+    visibility: hidden;
+  }
+
+  .panel:has([value="filingbot"]:checked) [data-for="filingbot"],
+  .panel:has([value="clarityscan"]:checked) [data-for="clarityscan"],
+  .panel:has([value="final-project"]:checked) [data-for="final-project"] {
+    visibility: visible;
+  }
+
+  @media (min-width: 560px) {
+    .preview {
+      padding: 20px;
+    }
+
+    .from-clarityscan p {
+      font-size: 1rem;
+      gap: 10px 16px;
+    }
+
+    .links,
+    .choices :global(.choice) {
+      padding-inline: 24px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+      align-items: center;
+      gap: clamp(48px, 6vw, 96px);
+      padding-block: 64px 92px;
+    }
+
+    .slab {
+      top: -40px;
+      bottom: -40px;
+      left: 52%;
+      right: calc(-1 * max(var(--gutter), (100vw - 1384px) / 2 + var(--gutter)) - 24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip {
+      transition: none;
+    }
+  }
+</style>
