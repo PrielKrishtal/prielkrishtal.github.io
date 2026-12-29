@@ -1,0 +1,84 @@
+---
+import { profile } from '../data/profile';
+import ThemeSwitch from './ThemeSwitch.astro';
+---
+
+<header class="top-bar">
+  <div class="wrap inner">
+    <a class="name" href="#top" translate="no" data-top-name><span>{profile.name}</span></a>
+    <nav aria-label="Contact">
+      <a href="#contact" data-email={profile.emailEncoded}>Email</a>
+      <a href={profile.linkedin.url}>LinkedIn</a>
+      <a href={profile.github.url}>GitHub</a>
+    </nav>
+    <ThemeSwitch />
+  </div>
+</header>
+
+<style>
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--ground);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    min-height: var(--bar-height);
+  }
+
+  .name {
+    display: none;
+    overflow: clip;
+    padding-block: 10px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .name > span {
+    display: block;
+    transition: transform 320ms var(--ease-out);
+  }
+
+  /* While the big name is on screen, the small one waits below its mask. */
+  :global(.name-in-view) .name {
+    visibility: hidden;
+    transition: visibility 0s 320ms;
+  }
+
+  :global(.name-in-view) .name > span {
+    transform: translateY(180%);
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(16px, 2.4vw, 32px);
+    margin-inline: 0 auto;
+  }
+
+  nav a {
+    padding-block: 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover {
+      color: var(--accent);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .name {
+      display: block;
+    }
+
+    nav {
+      margin-inline: auto 28px;
+    }
+  }
+</style>

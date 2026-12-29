@@ -1,0 +1,165 @@
+---
+import { profile } from '../data/profile';
+
+const [first, last] = profile.name.split(' ');
+// Hyphenated words such as "full-time" must not break across lines.
+const seeking = profile.seeking.split(/(\S+-\S+)/);
+---
+
+<section class="hero wrap" aria-labelledby="name" data-hero>
+  <div class="intro-text">
+    <h1 id="name" translate="no" data-name>
+      <span class="mask"><span data-rise>{first}</span></span>{' '}
+      <span class="mask"><span data-rise>{last}</span></span>
+    </h1>
+    <p class="role mask"><span data-rise>{profile.headline}</span></p>
+    <p class="about mask"><span data-rise>
+        {seeking.map((part) => (part.includes('-') ? <span class="whole">{part}</span> : part))}
+      </span></p>
+  </div>
+
+  <div class="result">
+    <div class="slab" data-shape="hero" aria-hidden="true"></div>
+    <article class="alert" aria-label="A real alert from FilingBot" data-panel>
+      <header data-row>
+        <span class="from">FilingBot</span>
+        <span class="note">A real alert it sent me on Telegram</span>
+      </header>
+      <p class="headline" data-row>MEDIUM SIGNAL · GF — BUY $155.1K</p>
+      <p data-row>
+        <strong>Saba Capital Management, L.P.</strong> — 10% Owner<br />
+        NEW GERMANY FUND INC
+      </p>
+      <p data-row>
+        Buy: 15,042 shares @ $10.31<br />
+        Holdings after: 3,791,041 shares<br />
+        Filed: Oct 20, 2026 · 10b5-1 plan: No
+      </p>
+      <p data-row>
+        <strong>Why it matters</strong><br />
+        The filing shows an open-market purchase (code P) of 15,042 shares for $155,083, well above the $100K threshold
+        and not executed under a 10b5-1 plan, indicating the trade was discretionary. […]
+      </p>
+      <p data-row><a class="link" href="#filingbot">See how it decides</a></p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 44px;
+    padding-top: 20px;
+    padding-bottom: 72px;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 1.6rem + 6.6vw, 7rem);
+    line-height: 0.94;
+    /* Cancels the space built into the letter P, so the name lines up with the text below. */
+    margin-left: -0.045em;
+  }
+
+  .intro-text > p {
+    text-wrap: balance;
+  }
+
+  .role {
+    max-width: 22ch;
+    margin-top: 26px;
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .about {
+    max-width: 44ch;
+    margin-top: 16px;
+    color: var(--quiet);
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+
+  .result {
+    position: relative;
+  }
+
+  .slab {
+    position: absolute;
+    top: -18px;
+    bottom: -18px;
+    left: 46%;
+    right: calc(-1 * var(--gutter) - 24px);
+    background: var(--accent);
+  }
+
+  .alert {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+
+  .from {
+    font-weight: 600;
+  }
+
+  .note {
+    color: var(--quiet);
+  }
+
+  .headline {
+    font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .alert .link {
+    padding-block: 10px;
+    margin-block: -10px -8px;
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+      align-items: center;
+      gap: clamp(48px, 6vw, 96px);
+      min-height: min(calc(100svh - var(--bar-height)), 860px);
+      padding-block: 48px 88px;
+    }
+
+    .slab {
+      top: -44px;
+      bottom: -44px;
+      left: 52%;
+      right: calc(-1 * max(var(--gutter), (100vw - 1384px) / 2 + var(--gutter)) - 24px);
+    }
+
+    .alert {
+      gap: 22px;
+      padding: 32px 36px;
+      font-size: 1rem;
+    }
+  }
+</style>
